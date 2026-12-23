@@ -837,7 +837,7 @@ namespace NFUnitTests
         {
             Hashtable ht = CreateIntHashtable(10);
 
-            Assert.ThrowsException(typeof(NullReferenceException), () =>
+            Assert.ThrowsException(typeof(ArgumentNullException), () =>
             {
                 ht.Add(null, 9999);
 

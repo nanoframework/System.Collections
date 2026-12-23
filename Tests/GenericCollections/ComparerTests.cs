@@ -278,5 +278,95 @@ namespace GenericCollections
             Assert.IsTrue(stringPredicate("x"));
             Assert.IsFalse(stringPredicate(null));
         }
+
+        private enum IntEnum
+        {
+            Low = -1,
+            High = 1
+        }
+
+        private enum ByteEnum : byte
+        {
+            First,
+            Second
+        }
+
+        private enum LongEnum : long
+        {
+            Small = 1,
+            Big = 5000000000
+        }
+
+        private enum ULongEnum : ulong
+        {
+            Small = 1,
+            Big = ulong.MaxValue
+        }
+
+        [TestMethod]
+        public void Comparer_Default_Enums()
+        {
+            Assert.IsTrue(Comparer<IntEnum>.Default.Compare(IntEnum.Low, IntEnum.High) < 0);
+            Assert.AreEqual(0, Comparer<IntEnum>.Default.Compare(IntEnum.High, IntEnum.High));
+            Assert.IsTrue(Comparer<ByteEnum>.Default.Compare(ByteEnum.Second, ByteEnum.First) > 0);
+            Assert.IsTrue(Comparer<LongEnum>.Default.Compare(LongEnum.Small, LongEnum.Big) < 0);
+            Assert.IsTrue(Comparer<ULongEnum>.Default.Compare(ULongEnum.Big, ULongEnum.Small) > 0);
+        }
+
+        [TestMethod]
+        public void Comparer_Default_EnumList_Sorts()
+        {
+            List<ByteEnum> list = new List<ByteEnum>();
+            list.Add(ByteEnum.Second);
+            list.Add(ByteEnum.First);
+
+            list.Sort();
+
+            Assert.IsTrue(list[0] == ByteEnum.First);
+            Assert.IsTrue(list[1] == ByteEnum.Second);
+        }
+
+        [TestMethod]
+        public void Comparer_Default_Boolean()
+        {
+            Assert.IsTrue(Comparer<bool>.Default.Compare(false, true) < 0);
+            Assert.IsTrue(Comparer<bool>.Default.Compare(true, false) > 0);
+            Assert.AreEqual(0, Comparer<bool>.Default.Compare(true, true));
+        }
+
+        [TestMethod]
+        public void Comparer_Default_Nullable()
+        {
+            Comparer<int?> comparer = Comparer<int?>.Default;
+
+            Assert.IsTrue(comparer.Compare(null, 1) < 0);
+            Assert.IsTrue(comparer.Compare(2, 1) > 0);
+            Assert.AreEqual(0, comparer.Compare(3, 3));
+        }
+
+        [TestMethod]
+        public void Comparer_Default_Object_BoxedValues()
+        {
+            Comparer<object> comparer = Comparer<object>.Default;
+
+            Assert.IsTrue(comparer.Compare(1, 2) < 0);
+            Assert.IsTrue(comparer.Compare(2.5, 1.5) > 0);
+            Assert.IsTrue(comparer.Compare(1.0f, 2.0f) < 0);
+            Assert.IsTrue(comparer.Compare("a", "b") < 0);
+
+            Assert.ThrowsException(typeof(ArgumentException), () =>
+            {
+                int result = comparer.Compare(1, 2L);
+                Assert.AreEqual(0, result);
+            });
+        }
+
+        [TestMethod]
+        public void Comparer_Default_SameReference_IsZero()
+        {
+            NotComparable instance = new NotComparable();
+
+            Assert.AreEqual(0, Comparer<NotComparable>.Default.Compare(instance, instance));
+        }
     }
 }

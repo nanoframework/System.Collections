@@ -16,13 +16,52 @@ namespace System.Collections.Generic
         /// <summary>
         /// Gets the default comparer for the type specified by the generic argument.
         /// It uses <see cref="IComparable{T}"/> when the type implements it, otherwise <see cref="IComparable"/>.
+        /// Primitive types, <see cref="bool"/> and enums, which don't implement these interfaces in nanoFramework, are compared by value.
         /// </summary>
         public static Comparer<T> Default => s_default ??= CreateDefault();
+
+        private static Comparer<T> CreateEnumComparer(int kind)
+        {
+            switch (kind)
+            {
+                case ComparisonHelper.KindInt32:
+                    return new EnumInt32Comparer<T>();
+
+                case ComparisonHelper.KindUInt32:
+                    return new EnumUInt32Comparer<T>();
+
+                case ComparisonHelper.KindInt64:
+                    return new EnumInt64Comparer<T>();
+
+                case ComparisonHelper.KindUInt64:
+                    return new EnumUInt64Comparer<T>();
+
+                case ComparisonHelper.KindInt16:
+                    return new EnumInt16Comparer<T>();
+
+                case ComparisonHelper.KindUInt16:
+                    return new EnumUInt16Comparer<T>();
+
+                case ComparisonHelper.KindByte:
+                    return new EnumByteComparer<T>();
+
+                case ComparisonHelper.KindSByte:
+                    return new EnumSByteComparer<T>();
+
+                default:
+                    return new DefaultComparer<T>();
+            }
+        }
 
         private static Comparer<T> CreateDefault()
         {
             // primitive types don't implement IComparable in nanoFramework: use dedicated comparers to avoid boxing on every comparison
             object probe = default(T)!;
+
+            if (probe is Enum)
+            {
+                return CreateEnumComparer(ComparisonHelper.KindOf(probe));
+            }
 
             if (probe is int)
             {
@@ -111,12 +150,20 @@ namespace System.Collections.Generic
     {
         public override int Compare(T x, T y)
         {
-            if (x == null)
+            object a = x!;
+            object b = y!;
+
+            if (a == b)
             {
-                return y == null ? 0 : -1;
+                return 0;
             }
 
-            if (y == null)
+            if (a == null)
+            {
+                return -1;
+            }
+
+            if (b == null)
             {
                 return 1;
             }
@@ -126,12 +173,220 @@ namespace System.Collections.Generic
                 return genericComparable.CompareTo(y);
             }
 
-            if (x is IComparable comparable)
+            if (a is IComparable comparableX)
             {
-                return comparable.CompareTo(y);
+                return comparableX.CompareTo(b);
+            }
+
+            if (b is IComparable comparableY)
+            {
+                return -comparableY.CompareTo(a);
+            }
+
+            return ComparisonHelper.CompareBoxed(a, b);
+        }
+    }
+
+    // one field-less class per underlying type: a new field would change the native checksum of the assembly
+    internal sealed class EnumInt32Comparer<T> : Comparer<T>
+    {
+        public override int Compare(T x, T y) => ComparisonHelper.CompareKeys(x!, y!, ComparisonHelper.KindInt32);
+    }
+
+    internal sealed class EnumUInt32Comparer<T> : Comparer<T>
+    {
+        public override int Compare(T x, T y) => ComparisonHelper.CompareKeys(x!, y!, ComparisonHelper.KindUInt32);
+    }
+
+    internal sealed class EnumInt64Comparer<T> : Comparer<T>
+    {
+        public override int Compare(T x, T y) => ComparisonHelper.CompareKeys(x!, y!, ComparisonHelper.KindInt64);
+    }
+
+    internal sealed class EnumUInt64Comparer<T> : Comparer<T>
+    {
+        public override int Compare(T x, T y) => ComparisonHelper.CompareKeys(x!, y!, ComparisonHelper.KindUInt64);
+    }
+
+    internal sealed class EnumInt16Comparer<T> : Comparer<T>
+    {
+        public override int Compare(T x, T y) => ComparisonHelper.CompareKeys(x!, y!, ComparisonHelper.KindInt16);
+    }
+
+    internal sealed class EnumUInt16Comparer<T> : Comparer<T>
+    {
+        public override int Compare(T x, T y) => ComparisonHelper.CompareKeys(x!, y!, ComparisonHelper.KindUInt16);
+    }
+
+    internal sealed class EnumByteComparer<T> : Comparer<T>
+    {
+        public override int Compare(T x, T y) => ComparisonHelper.CompareKeys(x!, y!, ComparisonHelper.KindByte);
+    }
+
+    internal sealed class EnumSByteComparer<T> : Comparer<T>
+    {
+        public override int Compare(T x, T y) => ComparisonHelper.CompareKeys(x!, y!, ComparisonHelper.KindSByte);
+    }
+
+    /// <summary>
+    /// Ordering of boxed values of types that don't implement <see cref="IComparable"/> in nanoFramework: primitives, <see cref="bool"/> and enums.
+    /// </summary>
+    internal static class ComparisonHelper
+    {
+        private const int NotSupported = 0;
+        internal const int KindInt32 = 1;
+        internal const int KindUInt32 = 2;
+        internal const int KindInt64 = 3;
+        internal const int KindUInt64 = 4;
+        internal const int KindInt16 = 5;
+        internal const int KindUInt16 = 6;
+        internal const int KindByte = 7;
+        internal const int KindSByte = 8;
+        internal const int KindChar = 9;
+        internal const int KindBoolean = 10;
+
+        public static int CompareBoxed(object x, object y)
+        {
+            if (x.GetType() == y.GetType())
+            {
+                if (x is double)
+                {
+                    return Comparer<double>.Default.Compare((double)x, (double)y);
+                }
+
+                if (x is float)
+                {
+                    return Comparer<float>.Default.Compare((float)x, (float)y);
+                }
+
+                int kind = KindOf(x);
+
+                if (kind != NotSupported)
+                {
+                    return CompareKeys(x, y, kind);
+                }
             }
 
             throw new ArgumentException();
+        }
+
+        public static int CompareKeys(object x, object y, int kind)
+        {
+            long a = ToKey(x, kind);
+            long b = ToKey(y, kind);
+
+            return a < b ? -1 : (a > b ? 1 : 0);
+        }
+
+        public static int KindOf(object value)
+        {
+            if (value is Enum)
+            {
+                // a boxed enum can only be unboxed as its underlying type, try them in turn
+                for (int candidate = KindInt32; candidate <= KindSByte; candidate++)
+                {
+                    try
+                    {
+                        if (ToKey(value, candidate) <= long.MaxValue)
+                        {
+                            return candidate;
+                        }
+                    }
+                    catch (InvalidCastException)
+                    {
+                        // not this one
+                    }
+                }
+
+                return NotSupported;
+            }
+
+            if (value is int)
+            {
+                return KindInt32;
+            }
+
+            if (value is uint)
+            {
+                return KindUInt32;
+            }
+
+            if (value is long)
+            {
+                return KindInt64;
+            }
+
+            if (value is ulong)
+            {
+                return KindUInt64;
+            }
+
+            if (value is short)
+            {
+                return KindInt16;
+            }
+
+            if (value is ushort)
+            {
+                return KindUInt16;
+            }
+
+            if (value is byte)
+            {
+                return KindByte;
+            }
+
+            if (value is sbyte)
+            {
+                return KindSByte;
+            }
+
+            if (value is char)
+            {
+                return KindChar;
+            }
+
+            return value is bool ? KindBoolean : NotSupported;
+        }
+
+        /// <summary>
+        /// Converts a boxed value to a <see cref="long"/> that keeps the ordering of the original type.
+        /// </summary>
+        public static long ToKey(object value, int kind)
+        {
+            switch (kind)
+            {
+                case KindInt32:
+                    return (int)value;
+
+                case KindUInt32:
+                    return (uint)value;
+
+                case KindInt64:
+                    return (long)value;
+
+                case KindUInt64:
+                    // flip the sign bit so that the signed comparison keeps the unsigned ordering
+                    return unchecked((long)((ulong)value ^ 0x8000000000000000UL));
+
+                case KindInt16:
+                    return (short)value;
+
+                case KindUInt16:
+                    return (ushort)value;
+
+                case KindByte:
+                    return (byte)value;
+
+                case KindSByte:
+                    return (sbyte)value;
+
+                case KindChar:
+                    return (char)value;
+
+                default:
+                    return (bool)value ? 1 : 0;
+            }
         }
     }
 

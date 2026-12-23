@@ -238,6 +238,11 @@ namespace System.Collections.Generic
 
             set
             {
+                if (value == null && default(T) != null)
+                {
+                    throw new ArgumentNullException();
+                }
+
                 try
                 {
                     this[index] = (T)value!;
@@ -291,6 +296,11 @@ namespace System.Collections.Generic
         /// <exception cref="ArgumentException"><paramref name="item"/> is of a type that is not assignable to the <see cref="IList"/>.</exception>
         int IList.Add(object item)
         {
+            if (item == null && default(T) != null)
+            {
+                throw new ArgumentNullException();
+            }
+
             try
             {
                 Add((T)item!);
@@ -383,12 +393,18 @@ namespace System.Collections.Generic
         /// </exception>
         public void CopyTo(int index, T[] array, int arrayIndex, int count)
         {
+            if (index < 0 || count < 0)
+            {
+                throw new ArgumentOutOfRangeException();
+            }
+
             if (_size - index < count)
             {
                 throw new ArgumentException();
             }
 
-            // Delegate rest of error checking to Array.Copy.
+            ValidateCopyArguments(array, arrayIndex, count);
+
             Array.Copy(_items, index, array, arrayIndex, count);
         }
 
@@ -402,8 +418,27 @@ namespace System.Collections.Generic
         /// <exception cref="ArgumentException"> The number of elements in the source <see cref="List{T}"/> is greater than the available space from <paramref name="arrayIndex"/> to the end of the destination <paramref name="array"/>.</exception>
         public void CopyTo(T[] array, int arrayIndex)
         {
-            // Delegate rest of error checking to Array.Copy.
+            ValidateCopyArguments(array, arrayIndex, _size);
+
             Array.Copy(_items, 0, array, arrayIndex, _size);
+        }
+
+        private static void ValidateCopyArguments(Array array, int arrayIndex, int count)
+        {
+            if (array == null)
+            {
+                throw new ArgumentNullException();
+            }
+
+            if (arrayIndex < 0)
+            {
+                throw new ArgumentOutOfRangeException();
+            }
+
+            if (array.Length - arrayIndex < count)
+            {
+                throw new ArgumentException();
+            }
         }
 
         /// <summary>
@@ -414,10 +449,11 @@ namespace System.Collections.Generic
         /// <exception cref="ArgumentException">The number of elements in the source <see cref="List{T}"/> is greater than the available space from <paramref name="arrayIndex"/> to the end of the destination <paramref name="array"/>.</exception>
         void ICollection.CopyTo(Array array, int arrayIndex)
         {
+            ValidateCopyArguments(array, arrayIndex, _size);
+
             try
             {
-                // Array.Copy will check for NULL.
-                Array.Copy(_items, 0, array!, arrayIndex, _size);
+                Array.Copy(_items, 0, array, arrayIndex, _size);
             }
             catch (ArrayTypeMismatchException)
             {
@@ -428,7 +464,7 @@ namespace System.Collections.Generic
         /// <summary>
         /// Sorts the elements in the entire <see cref="List{T}"/> using the default comparer.
         /// </summary>
-        /// <exception cref="ArgumentException">The default comparer cannot compare two elements.</exception>
+        /// <exception cref="InvalidOperationException">The default comparer cannot compare two elements.</exception>
         public void Sort() => Sort(0, _size, null);
 
         /// <summary>
@@ -477,13 +513,20 @@ namespace System.Collections.Generic
             {
                 IComparer<T> c = comparer ?? Comparer<T>.Default;
 
-                if (count <= InsertionSortThreshold)
+                try
                 {
-                    InsertionSort(_items, index, count, c);
+                    if (count <= InsertionSortThreshold)
+                    {
+                        InsertionSort(_items, index, count, c);
+                    }
+                    else
+                    {
+                        HeapSort(_items, index, count, c);
+                    }
                 }
-                else
+                catch (Exception e)
                 {
-                    HeapSort(_items, index, count, c);
+                    throw new InvalidOperationException(null, e);
                 }
             }
 
@@ -558,7 +601,7 @@ namespace System.Collections.Generic
         /// </summary>
         /// <param name="item">The object to locate.</param>
         /// <returns>The zero-based index of <paramref name="item"/> if found; otherwise, a negative number that is the bitwise complement of the index of the next larger element, or of <see cref="Count"/> if there is none.</returns>
-        /// <exception cref="ArgumentException">The default comparer cannot compare the elements.</exception>
+        /// <exception cref="InvalidOperationException">The default comparer cannot compare the elements.</exception>
         public int BinarySearch(T item) => BinarySearch(0, _size, item, null);
 
         /// <summary>
@@ -595,24 +638,31 @@ namespace System.Collections.Generic
             int lo = index;
             int hi = index + count - 1;
 
-            while (lo <= hi)
+            try
             {
-                int mid = lo + ((hi - lo) >> 1);
-                int order = c.Compare(_items[mid], item);
+                while (lo <= hi)
+                {
+                    int mid = lo + ((hi - lo) >> 1);
+                    int order = c.Compare(_items[mid], item);
 
-                if (order == 0)
-                {
-                    return mid;
-                }
+                    if (order == 0)
+                    {
+                        return mid;
+                    }
 
-                if (order < 0)
-                {
-                    lo = mid + 1;
+                    if (order < 0)
+                    {
+                        lo = mid + 1;
+                    }
+                    else
+                    {
+                        hi = mid - 1;
+                    }
                 }
-                else
-                {
-                    hi = mid - 1;
-                }
+            }
+            catch (Exception e)
+            {
+                throw new InvalidOperationException(null, e);
             }
 
             return ~lo;

@@ -152,7 +152,7 @@ namespace System.Collections.Generic
         /// <param name="key">The key of the value to get or set.</param>
         /// <value>The value associated with the specified key.</value>
         /// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
-        /// <exception cref="InvalidOperationException">The property is retrieved and <paramref name="key"/> does not exist in the collection.</exception>
+        /// <exception cref="KeyNotFoundException">The property is retrieved and <paramref name="key"/> does not exist in the collection.</exception>
         public TValue this[TKey key]
         {
             get
@@ -164,7 +164,7 @@ namespace System.Collections.Generic
                     return _entries[i].value;
                 }
 
-                throw new InvalidOperationException();
+                throw new KeyNotFoundException();
             }
 
             set => TryInsert(key, value, InsertionBehavior.OverwriteExisting);
@@ -219,7 +219,6 @@ namespace System.Collections.Generic
                         _entries[i].value = default!;
                         _freeList = i;
                         _freeCount++;
-                        _version++;
                         return true;
                     }
 
@@ -317,7 +316,6 @@ namespace System.Collections.Generic
                 _count = 0;
                 _freeList = -1;
                 _freeCount = 0;
-                _version++;
             }
         }
 
@@ -417,7 +415,6 @@ namespace System.Collections.Generic
                     if (behavior == InsertionBehavior.OverwriteExisting)
                     {
                         _entries[i].value = value;
-                        _version++;
                         return;
                     }
 

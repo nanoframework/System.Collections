@@ -174,19 +174,11 @@ namespace NFUnitTests
         {
             Hashtable table = new Hashtable();
 
-            // the exact exception type comes from the native implementation: only require that a null key is rejected
-            bool threw = false;
-
-            try
+            Assert.ThrowsException(typeof(ArgumentNullException), () =>
             {
                 table.Add(null, 1);
-            }
-            catch (Exception)
-            {
-                threw = true;
-            }
+            });
 
-            Assert.IsTrue(threw);
             Assert.AreEqual(0, table.Count);
         }
 

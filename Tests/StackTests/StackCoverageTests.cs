@@ -133,7 +133,7 @@ namespace NFUnitTests
             stack.Push(1);
             stack.Push(2);
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsException(typeof(ArgumentException), () =>
             {
                 stack.CopyTo(new object[1], 0);
             });
@@ -257,6 +257,28 @@ namespace NFUnitTests
             enumerator.Reset();
             Assert.IsTrue(enumerator.MoveNext());
             Assert.AreEqual(3, (int)enumerator.Current);
+        }
+
+        [TestMethod]
+        public void Stack_CopyTo_NullOrNegativeIndex_Throws()
+        {
+            Stack stack = new Stack();
+            stack.Push(1);
+
+            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            {
+                stack.CopyTo(null, 0);
+            });
+
+            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            {
+                stack.CopyTo(new object[5], -1);
+            });
+
+            Assert.ThrowsException(typeof(ArgumentException), () =>
+            {
+                stack.CopyTo(new object[5], 6);
+            });
         }
     }
 }

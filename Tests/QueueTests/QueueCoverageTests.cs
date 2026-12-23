@@ -279,5 +279,27 @@ namespace NFUnitTests
             Assert.IsTrue(enumerator.MoveNext());
             Assert.AreEqual(1, (int)enumerator.Current);
         }
+
+        [TestMethod]
+        public void Queue_CopyTo_NullOrNegativeIndex_Throws()
+        {
+            Queue queue = new Queue();
+            queue.Enqueue(1);
+
+            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            {
+                queue.CopyTo(null, 0);
+            });
+
+            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            {
+                queue.CopyTo(new object[5], -1);
+            });
+
+            Assert.ThrowsException(typeof(ArgumentException), () =>
+            {
+                queue.CopyTo(new object[5], 6);
+            });
+        }
     }
 }

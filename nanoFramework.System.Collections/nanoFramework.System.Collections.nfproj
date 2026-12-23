@@ -75,6 +75,7 @@
     <Compile Include="Collections\Generic\IReadOnlyDictionary.cs" />
     <Compile Include="Collections\Generic\IReadOnlyList.cs" />
     <Compile Include="Collections\Generic\IList.cs" />
+    <Compile Include="Collections\Generic\KeyNotFoundException.cs" />
     <Compile Include="Collections\Generic\KeyValuePair.cs" />
     <Compile Include="Collections\Generic\List.cs" />
     <Compile Include="Collections\Hashtable.Bucket.cs" />

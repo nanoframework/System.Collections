@@ -63,8 +63,7 @@ namespace GenericCollections
                 list.CopyTo(2, target, 0, 2);
             });
 
-            // argument validation is delegated to Array.Copy, which reports a null target as NullReferenceException
-            Assert.ThrowsException(typeof(NullReferenceException), () =>
+            Assert.ThrowsException(typeof(ArgumentNullException), () =>
             {
                 list.CopyTo(0, null, 0, 1);
             });
@@ -88,8 +87,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(3);
 
-            // argument validation is delegated to Array.Copy
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsException(typeof(ArgumentException), () =>
             {
                 list.CopyTo(new int[2], 0);
             });
@@ -100,8 +98,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(3);
 
-            // argument validation is delegated to Array.Copy, which reports a null target as NullReferenceException
-            Assert.ThrowsException(typeof(NullReferenceException), () =>
+            Assert.ThrowsException(typeof(ArgumentNullException), () =>
             {
                 list.CopyTo(null, 0);
             });
@@ -509,6 +506,78 @@ namespace GenericCollections
 
             list.Clear();
             Assert.AreEqual(0, list.Count);
+        }
+
+        [TestMethod]
+        public void List_CopyTo_NegativeValues_Throws()
+        {
+            List<int> list = MakeList(3);
+            int[] target = new int[5];
+
+            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            {
+                list.CopyTo(target, -1);
+            });
+
+            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            {
+                list.CopyTo(-1, target, 0, 1);
+            });
+
+            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            {
+                list.CopyTo(0, target, -1, 1);
+            });
+
+            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            {
+                list.CopyTo(0, target, 0, -1);
+            });
+
+            Assert.ThrowsException(typeof(ArgumentException), () =>
+            {
+                list.CopyTo(0, target, 4, 2);
+            });
+        }
+
+        [TestMethod]
+        public void List_ICollection_CopyTo_Invalid_Throws()
+        {
+            ICollection collection = MakeList(3);
+
+            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            {
+                collection.CopyTo(null, 0);
+            });
+
+            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            {
+                collection.CopyTo(new int[3], -1);
+            });
+
+            Assert.ThrowsException(typeof(ArgumentException), () =>
+            {
+                collection.CopyTo(new int[3], 1);
+            });
+        }
+
+        [TestMethod]
+        public void List_NonGenericIList_NullIntoValueTypeList_Throws()
+        {
+            IList list = new List<int>();
+            list.Add(1);
+
+            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            {
+                list.Add(null);
+            });
+
+            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            {
+                list[0] = null;
+            });
+
+            Assert.AreEqual(1, list.Count);
         }
     }
 }

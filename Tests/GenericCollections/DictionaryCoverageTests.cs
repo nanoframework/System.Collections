@@ -277,7 +277,7 @@ namespace GenericCollections
             enumerator.Reset();
             Assert.IsTrue(enumerator.MoveNext());
 
-            dict.Remove(0);
+            dict.Add(10, "ten");
 
             Assert.ThrowsException(typeof(InvalidOperationException), () =>
             {
@@ -330,7 +330,7 @@ namespace GenericCollections
         }
 
         [TestMethod]
-        public void Dictionary_Enumerator_ModificationDuringEnumeration_Throws()
+        public void Dictionary_Enumerator_AddDuringEnumeration_Throws()
         {
             Dictionary<int, string> dict = MakeDictionary(3);
 
@@ -338,9 +338,57 @@ namespace GenericCollections
             {
                 foreach (KeyValuePair<int, string> pair in dict)
                 {
-                    dict.Remove(pair.Key);
+                    dict.Add(pair.Key + 100, "x");
                 }
             });
+        }
+
+        [TestMethod]
+        public void Dictionary_Enumerator_RemoveDuringEnumeration_IsAllowed()
+        {
+            Dictionary<int, string> dict = MakeDictionary(5);
+            int visited = 0;
+
+            foreach (KeyValuePair<int, string> pair in dict)
+            {
+                Assert.IsTrue(dict.Remove(pair.Key));
+                visited++;
+            }
+
+            Assert.AreEqual(5, visited);
+            Assert.AreEqual(0, dict.Count);
+        }
+
+        [TestMethod]
+        public void Dictionary_Enumerator_ClearDuringEnumeration_IsAllowed()
+        {
+            Dictionary<int, string> dict = MakeDictionary(5);
+            int visited = 0;
+
+            foreach (KeyValuePair<int, string> pair in dict)
+            {
+                dict.Clear();
+                visited++;
+            }
+
+            Assert.AreEqual(1, visited);
+            Assert.AreEqual(0, dict.Count);
+        }
+
+        [TestMethod]
+        public void Dictionary_Enumerator_OverwriteDuringEnumeration_IsAllowed()
+        {
+            Dictionary<int, string> dict = MakeDictionary(3);
+            int visited = 0;
+
+            foreach (int key in dict.Keys)
+            {
+                dict[key] = "changed";
+                visited++;
+            }
+
+            Assert.AreEqual(3, visited);
+            Assert.AreEqual("changed", dict[2]);
         }
 
         [TestMethod]
@@ -624,6 +672,28 @@ namespace GenericCollections
             }
 
             Assert.AreEqual(50, dict.Count);
+        }
+
+        [TestMethod]
+        public void KeyValuePair_ToString()
+        {
+            Assert.AreEqual("[a, 3]", new KeyValuePair<string, int>("a", 3).ToString());
+            Assert.AreEqual("[, 3]", new KeyValuePair<string, int>(null, 3).ToString());
+            Assert.AreEqual("[1, ]", new KeyValuePair<int, string>(1, null).ToString());
+        }
+
+        [TestMethod]
+        public void KeyNotFoundException_Constructors()
+        {
+            Exception inner = new ArgumentException();
+
+            Assert.IsNotNull(new KeyNotFoundException());
+            Assert.AreEqual("text", new KeyNotFoundException("text").Message);
+
+            KeyNotFoundException wrapped = new KeyNotFoundException("outer", inner);
+
+            Assert.AreEqual("outer", wrapped.Message);
+            Assert.IsTrue(object.ReferenceEquals(inner, wrapped.InnerException));
         }
     }
 }

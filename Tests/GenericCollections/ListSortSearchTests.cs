@@ -227,7 +227,7 @@ namespace GenericCollections
             list.Add(new Person("a", 1));
             list.Add(new Person("b", 2));
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsException(typeof(InvalidOperationException), () =>
             {
                 list.Sort();
             });
@@ -611,7 +611,7 @@ namespace GenericCollections
             List<Person> list = new List<Person>();
             list.Add(new Person("a", 1));
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsException(typeof(InvalidOperationException), () =>
             {
                 int result = list.BinarySearch(new Person("b", 2));
                 Assert.AreEqual(0, result);
