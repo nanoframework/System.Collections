@@ -524,13 +524,25 @@ namespace System.Collections.Generic
                         HeapSort(_items, index, count, c);
                     }
                 }
+                catch (IndexOutOfRangeException)
+                {
+                    // same as .NET: a comparer with inconsistent results
+                    throw new ArgumentException();
+                }
                 catch (Exception e)
                 {
                     throw new InvalidOperationException(null, e);
                 }
+                finally
+                {
+                    // on failure the items were reordered too: invalidate enumerators
+                    _version++;
+                }
             }
-
-            _version++;
+            else
+            {
+                _version++;
+            }
         }
 
         private const int InsertionSortThreshold = 16;
@@ -544,13 +556,19 @@ namespace System.Collections.Generic
                 T t = items[i];
                 int j = i - 1;
 
-                while (j >= lo && comparer.Compare(t, items[j]) < 0)
+                try
                 {
-                    items[j + 1] = items[j];
-                    j--;
+                    while (j >= lo && comparer.Compare(t, items[j]) < 0)
+                    {
+                        items[j + 1] = items[j];
+                        j--;
+                    }
                 }
-
-                items[j + 1] = t;
+                finally
+                {
+                    // also when the comparer throws: slot j + 1 holds a copy, putting t back keeps every item
+                    items[j + 1] = t;
+                }
             }
         }
 
@@ -575,25 +593,31 @@ namespace System.Collections.Generic
         {
             T d = items[lo + i - 1];
 
-            while (i <= n / 2)
+            try
             {
-                int child = 2 * i;
-
-                if (child < n && comparer.Compare(items[lo + child - 1], items[lo + child]) < 0)
+                while (i <= n / 2)
                 {
-                    child++;
-                }
+                    int child = 2 * i;
 
-                if (comparer.Compare(d, items[lo + child - 1]) >= 0)
-                {
-                    break;
-                }
+                    if (child < n && comparer.Compare(items[lo + child - 1], items[lo + child]) < 0)
+                    {
+                        child++;
+                    }
 
-                items[lo + i - 1] = items[lo + child - 1];
-                i = child;
+                    if (comparer.Compare(d, items[lo + child - 1]) >= 0)
+                    {
+                        break;
+                    }
+
+                    items[lo + i - 1] = items[lo + child - 1];
+                    i = child;
+                }
             }
-
-            items[lo + i - 1] = d;
+            finally
+            {
+                // also when the comparer throws: slot i holds a copy, putting d back keeps every item
+                items[lo + i - 1] = d;
+            }
         }
 
         /// <summary>
@@ -853,25 +877,40 @@ namespace System.Collections.Generic
             }
 
             int current = free + 1;
+            int removed;
 
-            while (current < _size)
+            try
             {
-                // skip items to remove
-                while (current < _size && match(_items[current]))
+                while (current < _size)
                 {
-                    current++;
-                }
+                    // skip items to remove
+                    while (current < _size && match(_items[current]))
+                    {
+                        current++;
+                    }
 
-                if (current < _size)
-                {
-                    _items[free++] = _items[current++];
+                    if (current < _size)
+                    {
+                        _items[free++] = _items[current++];
+                    }
                 }
             }
+            finally
+            {
+                // when the predicate throws, keep the items not checked yet: only the matches found so far are removed
+                int pending = _size - current;
 
-            Array.Clear(_items, free, _size - free);
-            int removed = _size - free;
-            _size = free;
-            _version++;
+                if (pending > 0)
+                {
+                    Array.Copy(_items, current, _items, free, pending);
+                    free += pending;
+                }
+
+                Array.Clear(_items, free, _size - free);
+                removed = _size - free;
+                _size = free;
+                _version++;
+            }
 
             return removed;
         }

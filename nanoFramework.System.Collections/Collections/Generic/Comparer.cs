@@ -17,6 +17,7 @@ namespace System.Collections.Generic
         /// Gets the default comparer for the type specified by the generic argument.
         /// It uses <see cref="IComparable{T}"/> when the type implements it, otherwise <see cref="IComparable"/>.
         /// Primitive types, <see cref="bool"/> and enums, which don't implement these interfaces in nanoFramework, are compared by value.
+        /// For <see cref="Nullable{T}"/>, the underlying type has to implement <see cref="IComparable"/>: <see cref="IComparable{T}"/> alone isn't enough.
         /// </summary>
         public static Comparer<T> Default => s_default ??= CreateDefault();
 
@@ -180,7 +181,10 @@ namespace System.Collections.Generic
 
             if (b is IComparable comparableY)
             {
-                return -comparableY.CompareTo(a);
+                // reverse the sign without negating: -int.MinValue overflows
+                int order = comparableY.CompareTo(a);
+
+                return order < 0 ? 1 : (order > 0 ? -1 : 0);
             }
 
             return ComparisonHelper.CompareBoxed(a, b);

@@ -484,6 +484,111 @@ namespace GenericCollections
             });
         }
 
+        private class ThrowingComparer : IComparer<int>
+        {
+            private int _callsLeft;
+
+            public ThrowingComparer(int callsBeforeThrow)
+            {
+                _callsLeft = callsBeforeThrow;
+            }
+
+            public int Compare(int x, int y)
+            {
+                if (_callsLeft-- <= 0)
+                {
+                    throw new Exception();
+                }
+
+                return x < y ? -1 : (x > y ? 1 : 0);
+            }
+        }
+
+        private class IndexOutOfRangeComparer : IComparer<int>
+        {
+            public int Compare(int x, int y) => throw new IndexOutOfRangeException();
+        }
+
+        private static void AssertSameItems(List<int> list, int count)
+        {
+            // the list was built from 0..count-1, in any order
+            Assert.AreEqual(count, list.Count);
+
+            bool[] seen = new bool[count];
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                Assert.IsFalse(seen[list[i]]);
+                seen[list[i]] = true;
+            }
+        }
+
+        private static List<int> MakeShuffled(int count)
+        {
+            List<int> list = new List<int>();
+
+            for (int i = 0; i < count; i++)
+            {
+                list.Add((i * 7) % count);
+            }
+
+            return list;
+        }
+
+        [TestMethod]
+        public void List_Sort_ComparerThrowsIndexOutOfRange_ThrowsArgumentException()
+        {
+            List<int> list = MakeList(3, 2, 1);
+
+            Assert.ThrowsException(typeof(ArgumentException), () =>
+            {
+                list.Sort((x, y) => throw new IndexOutOfRangeException());
+            });
+
+            Assert.ThrowsException(typeof(ArgumentException), () =>
+            {
+                list.Sort(new IndexOutOfRangeComparer());
+            });
+        }
+
+        [TestMethod]
+        public void List_Sort_ComparerThrows_KeepsAllItems()
+        {
+            // 10 items use insertion sort, 30 use heap sort; both make at least count - 1 comparisons
+            for (int count = 10; count <= 30; count += 20)
+            {
+                for (int calls = 0; calls < count - 1; calls += 2)
+                {
+                    List<int> list = MakeShuffled(count);
+
+                    Assert.ThrowsException(typeof(InvalidOperationException), () =>
+                    {
+                        list.Sort(new ThrowingComparer(calls));
+                    });
+
+                    AssertSameItems(list, count);
+                }
+            }
+        }
+
+        [TestMethod]
+        public void List_Sort_ComparerThrows_InvalidatesEnumerator()
+        {
+            List<int> list = MakeList(3, 2, 1);
+            IEnumerator<int> enumerator = list.GetEnumerator();
+
+            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            {
+                list.Sort(new ThrowingComparer(1));
+            });
+
+            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            {
+                bool moved = enumerator.MoveNext();
+                Assert.IsTrue(moved);
+            });
+        }
+
         // -----------------------------------------------------------------------
         // BinarySearch
         // -----------------------------------------------------------------------
@@ -960,6 +1065,41 @@ namespace GenericCollections
             Assert.AreEqual(2, list.Count);
             Assert.AreEqual(2, list[0]);
             Assert.AreEqual(4, list[1]);
+        }
+
+        [TestMethod]
+        public void List_RemoveAll_PredicateThrows_KeepsUncheckedItems()
+        {
+            List<int> list = MakeList(1, 2, 3, 4, 5, 6);
+            IEnumerator<int> enumerator = list.GetEnumerator();
+
+            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            {
+                int removed = list.RemoveAll(x =>
+                {
+                    if (x == 5)
+                    {
+                        throw new InvalidOperationException();
+                    }
+
+                    return x % 2 == 0;
+                });
+
+                Assert.AreEqual(0, removed);
+            });
+
+            // 2 and 4 were removed before the predicate threw, 5 and 6 weren't checked
+            Assert.AreEqual(4, list.Count);
+            Assert.AreEqual(1, list[0]);
+            Assert.AreEqual(3, list[1]);
+            Assert.AreEqual(5, list[2]);
+            Assert.AreEqual(6, list[3]);
+
+            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            {
+                bool moved = enumerator.MoveNext();
+                Assert.IsTrue(moved);
+            });
         }
 
         [TestMethod]

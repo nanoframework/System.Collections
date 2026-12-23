@@ -344,6 +344,20 @@ namespace GenericCollections
             Assert.AreEqual(0, comparer.Compare(3, 3));
         }
 
+        private class MinValueComparable : IComparable
+        {
+            public int CompareTo(object obj) => int.MinValue;
+        }
+
+        [TestMethod]
+        public void Comparer_Default_ReversedComparison_MinValue()
+        {
+            // only the second argument is comparable: its result is reversed, int.MinValue included
+            Comparer<object> comparer = Comparer<object>.Default;
+
+            Assert.IsTrue(comparer.Compare(new NotComparable(), new MinValueComparable()) > 0);
+        }
+
         [TestMethod]
         public void Comparer_Default_Object_BoxedValues()
         {
