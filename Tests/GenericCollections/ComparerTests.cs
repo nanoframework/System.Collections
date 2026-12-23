@@ -340,8 +340,53 @@ namespace GenericCollections
             Comparer<int?> comparer = Comparer<int?>.Default;
 
             Assert.IsTrue(comparer.Compare(null, 1) < 0);
+            Assert.IsTrue(comparer.Compare(1, null) > 0);
+            Assert.AreEqual(0, comparer.Compare(null, null));
             Assert.IsTrue(comparer.Compare(2, 1) > 0);
             Assert.AreEqual(0, comparer.Compare(3, 3));
+        }
+
+        private struct GenericOnlyComparable : IComparable<GenericOnlyComparable>
+        {
+            public int Value;
+
+            public GenericOnlyComparable(int value)
+            {
+                Value = value;
+            }
+
+            public int CompareTo(GenericOnlyComparable other) => Value - other.Value;
+        }
+
+        [TestMethod]
+        public void Comparer_Default_Nullable_GenericOnlyComparable()
+        {
+            // the underlying struct implements only IComparable<S>
+            Comparer<GenericOnlyComparable?> comparer = Comparer<GenericOnlyComparable?>.Default;
+
+            Assert.IsTrue(comparer.Compare(new GenericOnlyComparable(1), new GenericOnlyComparable(2)) < 0);
+            Assert.IsTrue(comparer.Compare(new GenericOnlyComparable(2), new GenericOnlyComparable(1)) > 0);
+            Assert.AreEqual(0, comparer.Compare(new GenericOnlyComparable(3), new GenericOnlyComparable(3)));
+            Assert.IsTrue(comparer.Compare(null, new GenericOnlyComparable(1)) < 0);
+            Assert.IsTrue(comparer.Compare(new GenericOnlyComparable(1), null) > 0);
+            Assert.AreEqual(0, comparer.Compare(null, null));
+        }
+
+        [TestMethod]
+        public void List_Sort_Nullable_GenericOnlyComparable()
+        {
+            List<GenericOnlyComparable?> list = new List<GenericOnlyComparable?>();
+            list.Add(new GenericOnlyComparable(3));
+            list.Add(null);
+            list.Add(new GenericOnlyComparable(1));
+            list.Add(new GenericOnlyComparable(2));
+
+            list.Sort();
+
+            Assert.IsFalse(list[0].HasValue);
+            Assert.AreEqual(1, list[1].Value.Value);
+            Assert.AreEqual(2, list[2].Value.Value);
+            Assert.AreEqual(3, list[3].Value.Value);
         }
 
         private class MinValueComparable : IComparable

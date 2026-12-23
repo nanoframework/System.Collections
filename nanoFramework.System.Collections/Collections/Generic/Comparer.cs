@@ -17,7 +17,7 @@ namespace System.Collections.Generic
         /// Gets the default comparer for the type specified by the generic argument.
         /// It uses <see cref="IComparable{T}"/> when the type implements it, otherwise <see cref="IComparable"/>.
         /// Primitive types, <see cref="bool"/> and enums, which don't implement these interfaces in nanoFramework, are compared by value.
-        /// For <see cref="Nullable{T}"/>, the underlying type has to implement <see cref="IComparable"/>: <see cref="IComparable{T}"/> alone isn't enough.
+        /// For <see cref="Nullable{T}"/>, null is less than any value and values are compared with the default comparer of the underlying type.
         /// </summary>
         public static Comparer<T> Default => s_default ??= CreateDefault();
 
@@ -119,7 +119,33 @@ namespace System.Collections.Generic
                 return (Comparer<T>)(object)new SingleComparer();
             }
 
+            if (probe == null)
+            {
+                Comparer<T>? nullableComparer = CreateNullableComparer();
+
+                if (nullableComparer != null)
+                {
+                    return nullableComparer;
+                }
+            }
+
             return new DefaultComparer<T>();
+        }
+
+        private static Comparer<T>? CreateNullableComparer()
+        {
+            Type? underlyingType = Nullable.GetUnderlyingType(typeof(T));
+
+            if (underlyingType == null)
+            {
+                return null;
+            }
+
+            // a boxed S? is a boxed S, which doesn't implement IComparable<S?>: compare the values with the comparer of S,
+            // only known at run time
+            Type comparerType = typeof(NullableComparer<>).MakeGenericType(underlyingType);
+
+            return (Comparer<T>)comparerType.GetConstructor(new Type[0]).Invoke(null);
         }
 
         /// <summary>
@@ -507,6 +533,19 @@ namespace System.Collections.Generic
             }
 
             return 1;
+        }
+    }
+
+    internal sealed class NullableComparer<T> : Comparer<T?> where T : struct
+    {
+        public override int Compare(T? x, T? y)
+        {
+            if (x.HasValue)
+            {
+                return y.HasValue ? Comparer<T>.Default.Compare(x.Value, y.Value) : 1;
+            }
+
+            return y.HasValue ? -1 : 0;
         }
     }
 
