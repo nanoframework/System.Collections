@@ -196,7 +196,7 @@ namespace System.Collections.Generic
 
             if (_buckets.Length > 0)
             {
-                uint hashCode = (uint)(_comparer == null ? key.GetHashCode() : _comparer.GetHashCode(key));
+                uint hashCode = KeyHashCode(key);
                 int bucket = (int)(hashCode % (uint)_buckets.Length);
                 int last = -1;
                 int i = _buckets[bucket];
@@ -365,6 +365,8 @@ namespace System.Collections.Generic
 
         private bool KeyEquals(TKey x, TKey y) => _comparer == null ? x.Equals(y) : _comparer.Equals(x, y);
 
+        private uint KeyHashCode(TKey key) => (uint)(_comparer == null ? key.GetHashCode() : _comparer.GetHashCode(key));
+
         private int FindEntry(TKey key)
         {
             if (key == null)
@@ -374,7 +376,7 @@ namespace System.Collections.Generic
 
             if (_buckets.Length > 0)
             {
-                uint hashCode = (uint)(_comparer == null ? key.GetHashCode() : _comparer.GetHashCode(key));
+                uint hashCode = KeyHashCode(key);
                 int i = _buckets[hashCode % (uint)_buckets.Length];
 
                 while (i >= 0)
@@ -405,7 +407,7 @@ namespace System.Collections.Generic
                 throw new ArgumentNullException();
             }
 
-            uint hashCode = (uint)(_comparer == null ? key.GetHashCode() : _comparer.GetHashCode(key));
+            uint hashCode = KeyHashCode(key);
             int targetBucket = (int)(hashCode % (uint)_buckets.Length);
 
             for (int i = _buckets[targetBucket]; i >= 0; i = _entries[i].next)

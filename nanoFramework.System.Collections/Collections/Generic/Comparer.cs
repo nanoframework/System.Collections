@@ -182,9 +182,7 @@ namespace System.Collections.Generic
             if (b is IComparable comparableY)
             {
                 // reverse the sign without negating: -int.MinValue overflows
-                int order = comparableY.CompareTo(a);
-
-                return order < 0 ? 1 : (order > 0 ? -1 : 0);
+                return ComparisonHelper.Order(0, comparableY.CompareTo(a));
             }
 
             return ComparisonHelper.CompareBoxed(a, b);
@@ -253,14 +251,14 @@ namespace System.Collections.Generic
         {
             if (x.GetType() == y.GetType())
             {
-                if (x is double)
+                if (x is double doubleX)
                 {
-                    return Comparer<double>.Default.Compare((double)x, (double)y);
+                    return Comparer<double>.Default.Compare(doubleX, (double)y);
                 }
 
-                if (x is float)
+                if (x is float floatX)
                 {
-                    return Comparer<float>.Default.Compare((float)x, (float)y);
+                    return Comparer<float>.Default.Compare(floatX, (float)y);
                 }
 
                 int kind = KindOf(x);
@@ -276,33 +274,27 @@ namespace System.Collections.Generic
 
         public static int CompareKeys(object x, object y, int kind)
         {
-            long a = ToKey(x, kind);
-            long b = ToKey(y, kind);
+            return Order(ToKey(x, kind), ToKey(y, kind));
+        }
 
-            return a < b ? -1 : (a > b ? 1 : 0);
+        /// <summary>
+        /// Returns -1, 0 or 1 when <paramref name="x"/> is less than, equal to or greater than <paramref name="y"/>.
+        /// </summary>
+        public static int Order(long x, long y)
+        {
+            if (x < y)
+            {
+                return -1;
+            }
+
+            return x > y ? 1 : 0;
         }
 
         public static int KindOf(object value)
         {
             if (value is Enum)
             {
-                // a boxed enum can only be unboxed as its underlying type, try them in turn
-                for (int candidate = KindInt32; candidate <= KindSByte; candidate++)
-                {
-                    try
-                    {
-                        if (ToKey(value, candidate) <= long.MaxValue)
-                        {
-                            return candidate;
-                        }
-                    }
-                    catch (InvalidCastException)
-                    {
-                        // not this one
-                    }
-                }
-
-                return NotSupported;
+                return EnumKindOf(value);
             }
 
             if (value is int)
@@ -353,6 +345,27 @@ namespace System.Collections.Generic
             return value is bool ? KindBoolean : NotSupported;
         }
 
+        private static int EnumKindOf(object value)
+        {
+            // a boxed enum can only be unboxed as its underlying type, try them in turn
+            for (int candidate = KindInt32; candidate <= KindSByte; candidate++)
+            {
+                try
+                {
+                    if (ToKey(value, candidate) <= long.MaxValue)
+                    {
+                        return candidate;
+                    }
+                }
+                catch (InvalidCastException)
+                {
+                    // not this one
+                }
+            }
+
+            return NotSupported;
+        }
+
         /// <summary>
         /// Converts a boxed value to a <see cref="long"/> that keeps the ordering of the original type.
         /// </summary>
@@ -396,52 +409,59 @@ namespace System.Collections.Generic
 
     internal sealed class Int32Comparer : Comparer<int>
     {
-        public override int Compare(int x, int y) => x < y ? -1 : (x > y ? 1 : 0);
+        public override int Compare(int x, int y) => ComparisonHelper.Order(x, y);
     }
 
     internal sealed class UInt32Comparer : Comparer<uint>
     {
-        public override int Compare(uint x, uint y) => x < y ? -1 : (x > y ? 1 : 0);
+        public override int Compare(uint x, uint y) => ComparisonHelper.Order(x, y);
     }
 
     internal sealed class Int64Comparer : Comparer<long>
     {
-        public override int Compare(long x, long y) => x < y ? -1 : (x > y ? 1 : 0);
+        public override int Compare(long x, long y) => ComparisonHelper.Order(x, y);
     }
 
     internal sealed class UInt64Comparer : Comparer<ulong>
     {
-        public override int Compare(ulong x, ulong y) => x < y ? -1 : (x > y ? 1 : 0);
+        public override int Compare(ulong x, ulong y)
+        {
+            if (x < y)
+            {
+                return -1;
+            }
+
+            return x > y ? 1 : 0;
+        }
     }
 
     internal sealed class Int16Comparer : Comparer<short>
     {
-        public override int Compare(short x, short y) => x < y ? -1 : (x > y ? 1 : 0);
+        public override int Compare(short x, short y) => ComparisonHelper.Order(x, y);
     }
 
     internal sealed class UInt16Comparer : Comparer<ushort>
     {
-        public override int Compare(ushort x, ushort y) => x < y ? -1 : (x > y ? 1 : 0);
+        public override int Compare(ushort x, ushort y) => ComparisonHelper.Order(x, y);
     }
 
     internal sealed class ByteComparer : Comparer<byte>
     {
-        public override int Compare(byte x, byte y) => x < y ? -1 : (x > y ? 1 : 0);
+        public override int Compare(byte x, byte y) => ComparisonHelper.Order(x, y);
     }
 
     internal sealed class SByteComparer : Comparer<sbyte>
     {
-        public override int Compare(sbyte x, sbyte y) => x < y ? -1 : (x > y ? 1 : 0);
+        public override int Compare(sbyte x, sbyte y) => ComparisonHelper.Order(x, y);
     }
 
     internal sealed class CharComparer : Comparer<char>
     {
-        public override int Compare(char x, char y) => x < y ? -1 : (x > y ? 1 : 0);
+        public override int Compare(char x, char y) => ComparisonHelper.Order(x, y);
     }
 
     internal sealed class DoubleComparer : Comparer<double>
     {
-#pragma warning disable CS1718 // x != x is the NaN check; the CLR evaluates "NaN > value" as true, so only < and == are relied upon
         public override int Compare(double x, double y)
         {
             if (x < y)
@@ -454,20 +474,19 @@ namespace System.Collections.Generic
                 return 0;
             }
 
-            // x is greater than y or at least one of them is NaN, which sorts first and is equal to itself
-            if (x != x)
+            // x is greater than y or at least one of them is NaN, which sorts first and is equal to itself;
+            // "NaN > value" is true in the CLR, so only < and == are relied upon
+            if (double.IsNaN(x))
             {
-                return y != y ? 0 : -1;
+                return double.IsNaN(y) ? 0 : -1;
             }
 
             return 1;
         }
-#pragma warning restore CS1718
     }
 
     internal sealed class SingleComparer : Comparer<float>
     {
-#pragma warning disable CS1718 // x != x is the NaN check; the CLR evaluates "NaN > value" as true, so only < and == are relied upon
         public override int Compare(float x, float y)
         {
             if (x < y)
@@ -480,15 +499,15 @@ namespace System.Collections.Generic
                 return 0;
             }
 
-            // x is greater than y or at least one of them is NaN, which sorts first and is equal to itself
-            if (x != x)
+            // x is greater than y or at least one of them is NaN, which sorts first and is equal to itself;
+            // "NaN > value" is true in the CLR, so only < and == are relied upon
+            if (float.IsNaN(x))
             {
-                return y != y ? 0 : -1;
+                return float.IsNaN(y) ? 0 : -1;
             }
 
             return 1;
         }
-#pragma warning restore CS1718
     }
 
     internal sealed class ComparisonComparer<T> : Comparer<T>
