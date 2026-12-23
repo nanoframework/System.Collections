@@ -1,4 +1,4 @@
-//
+﻿//
 // Copyright (c) .NET Foundation and Contributors
 // Portions Copyright (c) Microsoft Corporation.  All rights reserved.
 // See LICENSE file in the project root for full license information.
@@ -372,11 +372,19 @@ namespace System.Collections
         /// <exception cref="ArgumentException">An element with the same key already exists in the <see cref="Hashtable"/>.</exception>
         public void Add(
             object key,
-            object value) => InsertNative(
+            object value)
+        {
+            if (key == null)
+            {
+                throw new ArgumentNullException();
+            }
+
+            InsertNative(
                 key,
                 value,
                 true,
                 key.GetHashCode());
+        }
 
         /// <summary>
         /// Removes all elements from the <see cref="Hashtable"/>.

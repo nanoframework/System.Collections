@@ -68,7 +68,7 @@ namespace GenericCollections
         {
             Assert.ThrowsException(typeof(ArgumentNullException), () =>
             {
-                var _ = new Dictionary<int, string>(null);
+                var _ = new Dictionary<int, string>((IDictionary<int, string>)null);
             });
         }
 
@@ -154,7 +154,7 @@ namespace GenericCollections
             var dict = new Dictionary<int, string>();
             dict.Add(1, "one");
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsException(typeof(KeyNotFoundException), () =>
             {
                 var _ = dict[99];
             });

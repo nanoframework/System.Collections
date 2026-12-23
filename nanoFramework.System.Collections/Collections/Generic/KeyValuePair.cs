@@ -66,10 +66,17 @@ namespace System.Collections.Generic
         ///// Returns a string representation of the <see cref="KeyValuePair{TKey,TValue}"/> using the string representations of the key and value.
         ///// </summary>
         ///// <returns>A string representation of the <see cref="KeyValuePair{TKey,TValue}"/>, which includes the string representations of the key and value.</returns>
-        //public override string ToString()
-        //{
-        //    return KeyValuePair.PairToString(Key, Value);
-        //}
+        /// <summary>
+        /// Returns a string representation of the <see cref="KeyValuePair{TKey, TValue}"/>, in the form "[key, value]".
+        /// </summary>
+        /// <returns>A string representation of the pair. A <see langword="null"/> key or value is represented by an empty string.</returns>
+        public override string ToString()
+        {
+            object k = Key;
+            object v = Value;
+
+            return "[" + (k == null ? string.Empty : k.ToString()) + ", " + (v == null ? string.Empty : v.ToString()) + "]";
+        }
 
         /// <summary>
         /// Deconstructs the current <see cref="KeyValuePair{TKey,TValue}"/>.

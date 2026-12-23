@@ -1,4 +1,4 @@
-//
+﻿//
 // Copyright (c) .NET Foundation and Contributors
 // Portions Copyright (c) Microsoft Corporation.  All rights reserved.
 // See LICENSE file in the project root for full license information.
@@ -104,6 +104,21 @@ namespace System.Collections
         /// <param name="index">The zero-based index in array at which copying begins.</param>
         public virtual void CopyTo(Array array, int index)
         {
+            if (array == null)
+            {
+                throw new ArgumentNullException();
+            }
+
+            if (index < 0)
+            {
+                throw new ArgumentOutOfRangeException();
+            }
+
+            if (array.Length - index < _size)
+            {
+                throw new ArgumentException();
+            }
+
             Array.Copy(_array, _array.Length - _size, array, index, _size);
         }
 

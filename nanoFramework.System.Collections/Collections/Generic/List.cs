@@ -238,6 +238,11 @@ namespace System.Collections.Generic
 
             set
             {
+                if (value == null && default(T) != null)
+                {
+                    throw new ArgumentNullException();
+                }
+
                 try
                 {
                     this[index] = (T)value!;
@@ -291,6 +296,11 @@ namespace System.Collections.Generic
         /// <exception cref="ArgumentException"><paramref name="item"/> is of a type that is not assignable to the <see cref="IList"/>.</exception>
         int IList.Add(object item)
         {
+            if (item == null && default(T) != null)
+            {
+                throw new ArgumentNullException();
+            }
+
             try
             {
                 Add((T)item!);
@@ -383,12 +393,18 @@ namespace System.Collections.Generic
         /// </exception>
         public void CopyTo(int index, T[] array, int arrayIndex, int count)
         {
+            if (index < 0 || count < 0)
+            {
+                throw new ArgumentOutOfRangeException();
+            }
+
             if (_size - index < count)
             {
                 throw new ArgumentException();
             }
 
-            // Delegate rest of error checking to Array.Copy.
+            ValidateCopyArguments(array, arrayIndex, count);
+
             Array.Copy(_items, index, array, arrayIndex, count);
         }
 
@@ -402,8 +418,27 @@ namespace System.Collections.Generic
         /// <exception cref="ArgumentException"> The number of elements in the source <see cref="List{T}"/> is greater than the available space from <paramref name="arrayIndex"/> to the end of the destination <paramref name="array"/>.</exception>
         public void CopyTo(T[] array, int arrayIndex)
         {
-            // Delegate rest of error checking to Array.Copy.
+            ValidateCopyArguments(array, arrayIndex, _size);
+
             Array.Copy(_items, 0, array, arrayIndex, _size);
+        }
+
+        private static void ValidateCopyArguments(Array array, int arrayIndex, int count)
+        {
+            if (array == null)
+            {
+                throw new ArgumentNullException();
+            }
+
+            if (arrayIndex < 0)
+            {
+                throw new ArgumentOutOfRangeException();
+            }
+
+            if (array.Length - arrayIndex < count)
+            {
+                throw new ArgumentException();
+            }
         }
 
         /// <summary>
@@ -414,15 +449,470 @@ namespace System.Collections.Generic
         /// <exception cref="ArgumentException">The number of elements in the source <see cref="List{T}"/> is greater than the available space from <paramref name="arrayIndex"/> to the end of the destination <paramref name="array"/>.</exception>
         void ICollection.CopyTo(Array array, int arrayIndex)
         {
+            ValidateCopyArguments(array, arrayIndex, _size);
+
             try
             {
-                // Array.Copy will check for NULL.
-                Array.Copy(_items, 0, array!, arrayIndex, _size);
+                Array.Copy(_items, 0, array, arrayIndex, _size);
             }
             catch (ArrayTypeMismatchException)
             {
                 throw new ArgumentException();
             }
+        }
+
+        /// <summary>
+        /// Sorts the elements in the entire <see cref="List{T}"/> using the default comparer.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The default comparer cannot compare two elements.</exception>
+        public void Sort() => Sort(0, _size, null);
+
+        /// <summary>
+        /// Sorts the elements in the entire <see cref="List{T}"/> using the specified comparison.
+        /// </summary>
+        /// <param name="comparison">The <see cref="Comparison{T}"/> to use when comparing elements.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="comparison"/> is <see langword="null"/>.</exception>
+        public void Sort(Comparison<T> comparison)
+        {
+            if (comparison == null)
+            {
+                throw new ArgumentNullException();
+            }
+
+            Sort(0, _size, Comparer<T>.Create(comparison));
+        }
+
+        /// <summary>
+        /// Sorts the elements in the entire <see cref="List{T}"/> using the specified comparer.
+        /// </summary>
+        /// <param name="comparer">The <see cref="IComparer{T}"/> to use when comparing elements, or <see langword="null"/> to use the default comparer.</param>
+        public void Sort(IComparer<T>? comparer) => Sort(0, _size, comparer);
+
+        /// <summary>
+        /// Sorts the elements in a range of elements in the <see cref="List{T}"/> using the specified comparer.
+        /// The sort is not stable.
+        /// </summary>
+        /// <param name="index">The zero-based starting index of the range to sort.</param>
+        /// <param name="count">The length of the range to sort.</param>
+        /// <param name="comparer">The <see cref="IComparer{T}"/> to use when comparing elements, or <see langword="null"/> to use the default comparer.</param>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> or <paramref name="count"/> is less than 0.</exception>
+        /// <exception cref="ArgumentException"><paramref name="index"/> and <paramref name="count"/> do not denote a valid range in the <see cref="List{T}"/>.</exception>
+        public void Sort(int index, int count, IComparer<T>? comparer)
+        {
+            if (index < 0 || count < 0)
+            {
+                throw new ArgumentOutOfRangeException();
+            }
+
+            if (_size - index < count)
+            {
+                throw new ArgumentException();
+            }
+
+            if (count > 1)
+            {
+                IComparer<T> c = comparer ?? Comparer<T>.Default;
+
+                try
+                {
+                    if (count <= InsertionSortThreshold)
+                    {
+                        InsertionSort(_items, index, count, c);
+                    }
+                    else
+                    {
+                        HeapSort(_items, index, count, c);
+                    }
+                }
+                catch (IndexOutOfRangeException)
+                {
+                    // same as .NET: a comparer with inconsistent results
+                    throw new ArgumentException();
+                }
+                catch (Exception e)
+                {
+                    throw new InvalidOperationException(null, e);
+                }
+                finally
+                {
+                    // on failure the items were reordered too: invalidate enumerators
+                    _version++;
+                }
+            }
+            else
+            {
+                _version++;
+            }
+        }
+
+        private const int InsertionSortThreshold = 16;
+
+        private static void InsertionSort(T[] items, int lo, int count, IComparer<T> comparer)
+        {
+            int hi = lo + count;
+
+            for (int i = lo + 1; i < hi; i++)
+            {
+                T t = items[i];
+                int j = i - 1;
+
+                try
+                {
+                    while (j >= lo && comparer.Compare(t, items[j]) < 0)
+                    {
+                        items[j + 1] = items[j];
+                        j--;
+                    }
+                }
+                finally
+                {
+                    // also when the comparer throws: slot j + 1 holds a copy, putting t back keeps every item
+                    items[j + 1] = t;
+                }
+            }
+        }
+
+        private static void HeapSort(T[] items, int lo, int count, IComparer<T> comparer)
+        {
+            for (int i = count / 2; i >= 1; i--)
+            {
+                DownHeap(items, i, count, lo, comparer);
+            }
+
+            for (int i = count; i > 1; i--)
+            {
+                T t = items[lo];
+                items[lo] = items[lo + i - 1];
+                items[lo + i - 1] = t;
+
+                DownHeap(items, 1, i - 1, lo, comparer);
+            }
+        }
+
+        private static void DownHeap(T[] items, int i, int n, int lo, IComparer<T> comparer)
+        {
+            T d = items[lo + i - 1];
+
+            try
+            {
+                while (i <= n / 2)
+                {
+                    int child = 2 * i;
+
+                    if (child < n && comparer.Compare(items[lo + child - 1], items[lo + child]) < 0)
+                    {
+                        child++;
+                    }
+
+                    if (comparer.Compare(d, items[lo + child - 1]) >= 0)
+                    {
+                        break;
+                    }
+
+                    items[lo + i - 1] = items[lo + child - 1];
+                    i = child;
+                }
+            }
+            finally
+            {
+                // also when the comparer throws: slot i holds a copy, putting d back keeps every item
+                items[lo + i - 1] = d;
+            }
+        }
+
+        /// <summary>
+        /// Searches the entire sorted <see cref="List{T}"/> for an element using the default comparer.
+        /// </summary>
+        /// <param name="item">The object to locate.</param>
+        /// <returns>The zero-based index of <paramref name="item"/> if found; otherwise, a negative number that is the bitwise complement of the index of the next larger element, or of <see cref="Count"/> if there is none.</returns>
+        /// <exception cref="InvalidOperationException">The default comparer cannot compare the elements.</exception>
+        public int BinarySearch(T item) => BinarySearch(0, _size, item, null);
+
+        /// <summary>
+        /// Searches the entire sorted <see cref="List{T}"/> for an element using the specified comparer.
+        /// </summary>
+        /// <param name="item">The object to locate.</param>
+        /// <param name="comparer">The <see cref="IComparer{T}"/> to use when comparing elements, or <see langword="null"/> to use the default comparer.</param>
+        /// <returns>The zero-based index of <paramref name="item"/> if found; otherwise, a negative number that is the bitwise complement of the index of the next larger element, or of <see cref="Count"/> if there is none.</returns>
+        public int BinarySearch(T item, IComparer<T>? comparer) => BinarySearch(0, _size, item, comparer);
+
+        /// <summary>
+        /// Searches a range of elements in the sorted <see cref="List{T}"/> for an element using the specified comparer.
+        /// </summary>
+        /// <param name="index">The zero-based starting index of the range to search.</param>
+        /// <param name="count">The length of the range to search.</param>
+        /// <param name="item">The object to locate.</param>
+        /// <param name="comparer">The <see cref="IComparer{T}"/> to use when comparing elements, or <see langword="null"/> to use the default comparer.</param>
+        /// <returns>The zero-based index of <paramref name="item"/> if found; otherwise, a negative number that is the bitwise complement of the index of the next larger element, or of <paramref name="index"/> + <paramref name="count"/> if there is none.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> or <paramref name="count"/> is less than 0.</exception>
+        /// <exception cref="ArgumentException"><paramref name="index"/> and <paramref name="count"/> do not denote a valid range in the <see cref="List{T}"/>.</exception>
+        public int BinarySearch(int index, int count, T item, IComparer<T>? comparer)
+        {
+            if (index < 0 || count < 0)
+            {
+                throw new ArgumentOutOfRangeException();
+            }
+
+            if (_size - index < count)
+            {
+                throw new ArgumentException();
+            }
+
+            IComparer<T> c = comparer ?? Comparer<T>.Default;
+            int lo = index;
+            int hi = index + count - 1;
+
+            try
+            {
+                while (lo <= hi)
+                {
+                    int mid = lo + ((hi - lo) >> 1);
+                    int order = c.Compare(_items[mid], item);
+
+                    if (order == 0)
+                    {
+                        return mid;
+                    }
+
+                    if (order < 0)
+                    {
+                        lo = mid + 1;
+                    }
+                    else
+                    {
+                        hi = mid - 1;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                throw new InvalidOperationException(null, e);
+            }
+
+            return ~lo;
+        }
+
+        /// <summary>
+        /// Determines whether the <see cref="List{T}"/> contains elements that match the conditions defined by the specified predicate.
+        /// </summary>
+        /// <param name="match">The <see cref="Predicate{T}"/> that defines the conditions of the elements to search for.</param>
+        /// <returns><see langword="true"/> if an element matching <paramref name="match"/> exists; otherwise, <see langword="false"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="match"/> is <see langword="null"/>.</exception>
+        public bool Exists(Predicate<T> match) => FindIndex(match) != -1;
+
+        /// <summary>
+        /// Searches for an element that matches the conditions defined by the specified predicate, and returns the first occurrence within the entire <see cref="List{T}"/>.
+        /// </summary>
+        /// <param name="match">The <see cref="Predicate{T}"/> that defines the conditions of the element to search for.</param>
+        /// <returns>The first matching element if found; otherwise, the default value for <typeparamref name="T"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="match"/> is <see langword="null"/>.</exception>
+        public T? Find(Predicate<T> match)
+        {
+            if (match == null)
+            {
+                throw new ArgumentNullException();
+            }
+
+            for (int i = 0; i < _size; i++)
+            {
+                if (match(_items[i]))
+                {
+                    return _items[i];
+                }
+            }
+
+            return default;
+        }
+
+        /// <summary>
+        /// Searches for an element that matches the conditions defined by the specified predicate, and returns the last occurrence within the entire <see cref="List{T}"/>.
+        /// </summary>
+        /// <param name="match">The <see cref="Predicate{T}"/> that defines the conditions of the element to search for.</param>
+        /// <returns>The last matching element if found; otherwise, the default value for <typeparamref name="T"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="match"/> is <see langword="null"/>.</exception>
+        public T? FindLast(Predicate<T> match)
+        {
+            if (match == null)
+            {
+                throw new ArgumentNullException();
+            }
+
+            for (int i = _size - 1; i >= 0; i--)
+            {
+                if (match(_items[i]))
+                {
+                    return _items[i];
+                }
+            }
+
+            return default;
+        }
+
+        /// <summary>
+        /// Retrieves all the elements that match the conditions defined by the specified predicate.
+        /// </summary>
+        /// <param name="match">The <see cref="Predicate{T}"/> that defines the conditions of the elements to search for.</param>
+        /// <returns>A new <see cref="List{T}"/> containing the matching elements, or an empty list if none match.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="match"/> is <see langword="null"/>.</exception>
+        public List<T> FindAll(Predicate<T> match)
+        {
+            if (match == null)
+            {
+                throw new ArgumentNullException();
+            }
+
+            List<T> list = new List<T>();
+
+            for (int i = 0; i < _size; i++)
+            {
+                if (match(_items[i]))
+                {
+                    list.Add(_items[i]);
+                }
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// Searches for an element that matches the conditions defined by the specified predicate, and returns the zero-based index of the first occurrence within the entire <see cref="List{T}"/>.
+        /// </summary>
+        /// <param name="match">The <see cref="Predicate{T}"/> that defines the conditions of the element to search for.</param>
+        /// <returns>The zero-based index of the first match if found; otherwise, -1.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="match"/> is <see langword="null"/>.</exception>
+        public int FindIndex(Predicate<T> match) => FindIndex(0, _size, match);
+
+        /// <summary>
+        /// Searches for an element that matches the conditions defined by the specified predicate, and returns the zero-based index of the first occurrence within the range of elements that extends from the specified index to the last element.
+        /// </summary>
+        /// <param name="startIndex">The zero-based starting index of the search.</param>
+        /// <param name="match">The <see cref="Predicate{T}"/> that defines the conditions of the element to search for.</param>
+        /// <returns>The zero-based index of the first match if found; otherwise, -1.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="match"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="startIndex"/> is outside the range of valid indexes.</exception>
+        public int FindIndex(int startIndex, Predicate<T> match) => FindIndex(startIndex, _size - startIndex, match);
+
+        /// <summary>
+        /// Searches for an element that matches the conditions defined by the specified predicate, and returns the zero-based index of the first occurrence within the range of elements that starts at the specified index and contains the specified number of elements.
+        /// </summary>
+        /// <param name="startIndex">The zero-based starting index of the search.</param>
+        /// <param name="count">The number of elements in the section to search.</param>
+        /// <param name="match">The <see cref="Predicate{T}"/> that defines the conditions of the element to search for.</param>
+        /// <returns>The zero-based index of the first match if found; otherwise, -1.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="match"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="startIndex"/> or <paramref name="count"/> is outside the range of valid values.</exception>
+        public int FindIndex(int startIndex, int count, Predicate<T> match)
+        {
+            if ((uint)startIndex > (uint)_size || count < 0 || startIndex > _size - count)
+            {
+                throw new ArgumentOutOfRangeException();
+            }
+
+            if (match == null)
+            {
+                throw new ArgumentNullException();
+            }
+
+            int endIndex = startIndex + count;
+
+            for (int i = startIndex; i < endIndex; i++)
+            {
+                if (match(_items[i]))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        /// <summary>
+        /// Determines whether every element in the <see cref="List{T}"/> matches the conditions defined by the specified predicate.
+        /// </summary>
+        /// <param name="match">The <see cref="Predicate{T}"/> that defines the conditions to check against the elements.</param>
+        /// <returns><see langword="true"/> if every element matches, or if the list is empty; otherwise, <see langword="false"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="match"/> is <see langword="null"/>.</exception>
+        public bool TrueForAll(Predicate<T> match)
+        {
+            if (match == null)
+            {
+                throw new ArgumentNullException();
+            }
+
+            for (int i = 0; i < _size; i++)
+            {
+                if (!match(_items[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Removes all the elements that match the conditions defined by the specified predicate.
+        /// </summary>
+        /// <param name="match">The <see cref="Predicate{T}"/> that defines the conditions of the elements to remove.</param>
+        /// <returns>The number of elements removed from the <see cref="List{T}"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="match"/> is <see langword="null"/>.</exception>
+        public int RemoveAll(Predicate<T> match)
+        {
+            if (match == null)
+            {
+                throw new ArgumentNullException();
+            }
+
+            int free = 0;
+
+            // find the first item to remove
+            while (free < _size && !match(_items[free]))
+            {
+                free++;
+            }
+
+            if (free >= _size)
+            {
+                return 0;
+            }
+
+            int current = free + 1;
+            int removed;
+
+            try
+            {
+                while (current < _size)
+                {
+                    // skip items to remove
+                    while (current < _size && match(_items[current]))
+                    {
+                        current++;
+                    }
+
+                    if (current < _size)
+                    {
+                        _items[free++] = _items[current++];
+                    }
+                }
+            }
+            finally
+            {
+                // when the predicate throws, keep the items not checked yet: only the matches found so far are removed
+                int pending = _size - current;
+
+                if (pending > 0)
+                {
+                    Array.Copy(_items, current, _items, free, pending);
+                    free += pending;
+                }
+
+                Array.Clear(_items, free, _size - free);
+                removed = _size - free;
+                _size = free;
+                _version++;
+            }
+
+            return removed;
         }
 
         /// <summary>
