@@ -68,7 +68,7 @@ namespace GenericCollections
         {
             Assert.ThrowsException(typeof(ArgumentNullException), () =>
             {
-                var _ = new Dictionary<int, string>(null);
+                var _ = new Dictionary<int, string>((IDictionary<int, string>)null);
             });
         }
 

@@ -31,6 +31,7 @@ namespace System.Collections.Generic
         private int _freeList;
         private int _freeCount;
         private int _version;
+        private readonly IEqualityComparer<TKey>? _comparer;
         private KeyCollection? _keys;
         private ValueCollection? _values;
 
@@ -45,9 +46,16 @@ namespace System.Collections.Generic
         /// <summary>
         /// Initializes a new instance of the <see cref="Dictionary{TKey, TValue}"/> class that is empty and has the default initial capacity.
         /// </summary>
-        public Dictionary()
+        public Dictionary() : this(0, null)
         {
-            Initialize(0);
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Dictionary{TKey, TValue}"/> class that is empty, has the default initial capacity and uses the specified <see cref="IEqualityComparer{T}"/>.
+        /// </summary>
+        /// <param name="comparer">The <see cref="IEqualityComparer{T}"/> to use when comparing keys, or <see langword="null"/> to use the default equality comparer.</param>
+        public Dictionary(IEqualityComparer<TKey>? comparer) : this(0, comparer)
+        {
         }
 
         /// <summary>
@@ -55,13 +63,24 @@ namespace System.Collections.Generic
         /// </summary>
         /// <param name="capacity">The initial number of elements that the <see cref="Dictionary{TKey, TValue}"/> can contain.</param>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="capacity"/> is less than 0.</exception>
-        public Dictionary(int capacity)
+        public Dictionary(int capacity) : this(capacity, null)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Dictionary{TKey, TValue}"/> class that is empty, has the specified initial capacity and uses the specified <see cref="IEqualityComparer{T}"/>.
+        /// </summary>
+        /// <param name="capacity">The initial number of elements that the <see cref="Dictionary{TKey, TValue}"/> can contain.</param>
+        /// <param name="comparer">The <see cref="IEqualityComparer{T}"/> to use when comparing keys, or <see langword="null"/> to use the default equality comparer.</param>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="capacity"/> is less than 0.</exception>
+        public Dictionary(int capacity, IEqualityComparer<TKey>? comparer)
         {
             if (capacity < 0)
             {
                 throw new ArgumentOutOfRangeException();
             }
 
+            _comparer = comparer;
             Initialize(capacity);
         }
 
@@ -71,13 +90,25 @@ namespace System.Collections.Generic
         /// <param name="dictionary">The <see cref="IDictionary{TKey, TValue}"/> whose elements are copied to the new <see cref="Dictionary{TKey, TValue}"/>.</param>
         /// <exception cref="ArgumentNullException"><paramref name="dictionary"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException"><paramref name="dictionary"/> contains one or more duplicate keys.</exception>
-        public Dictionary(IDictionary<TKey, TValue> dictionary)
+        public Dictionary(IDictionary<TKey, TValue> dictionary) : this(dictionary, null)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Dictionary{TKey, TValue}"/> class that contains elements copied from the specified <see cref="IDictionary{TKey, TValue}"/> and uses the specified <see cref="IEqualityComparer{T}"/>.
+        /// </summary>
+        /// <param name="dictionary">The <see cref="IDictionary{TKey, TValue}"/> whose elements are copied to the new <see cref="Dictionary{TKey, TValue}"/>.</param>
+        /// <param name="comparer">The <see cref="IEqualityComparer{T}"/> to use when comparing keys, or <see langword="null"/> to use the default equality comparer.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="dictionary"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="dictionary"/> contains one or more duplicate keys.</exception>
+        public Dictionary(IDictionary<TKey, TValue> dictionary, IEqualityComparer<TKey>? comparer)
         {
             if (dictionary == null)
             {
                 throw new ArgumentNullException();
             }
 
+            _comparer = comparer;
             Initialize(dictionary.Count);
 
             foreach (KeyValuePair<TKey, TValue> pair in dictionary)
@@ -165,14 +196,14 @@ namespace System.Collections.Generic
 
             if (_buckets.Length > 0)
             {
-                uint hashCode = (uint)key.GetHashCode();
+                uint hashCode = (uint)(_comparer == null ? key.GetHashCode() : _comparer.GetHashCode(key));
                 int bucket = (int)(hashCode % (uint)_buckets.Length);
                 int last = -1;
                 int i = _buckets[bucket];
 
                 while (i >= 0)
                 {
-                    if (_entries[i].hashCode == hashCode && _entries[i].key.Equals(key))
+                    if (_entries[i].hashCode == hashCode && KeyEquals(_entries[i].key, key))
                     {
                         if (last < 0)
                         {
@@ -204,7 +235,7 @@ namespace System.Collections.Generic
         {
             int i = FindEntry(item.Key);
 
-            if (i >= 0 && EqualityHelper.Equals(_entries[i].value, item.Value))
+            if (i >= 0 && EqualityComparer<TValue>.Default.Equals(_entries[i].value, item.Value))
             {
                 Remove(item.Key);
                 return true;
@@ -228,9 +259,11 @@ namespace System.Collections.Generic
         /// <returns><see langword="true"/> if the <see cref="Dictionary{TKey, TValue}"/> contains an element with the specified value; otherwise, <see langword="false"/>.</returns>
         public bool ContainsValue(TValue value)
         {
+            EqualityComparer<TValue> valueComparer = EqualityComparer<TValue>.Default;
+
             for (int i = 0; i < _count; i++)
             {
-                if (_entries[i].next >= -1 && EqualityHelper.Equals(_entries[i].value, value))
+                if (_entries[i].next >= -1 && valueComparer.Equals(_entries[i].value, value))
                 {
                     return true;
                 }
@@ -263,7 +296,7 @@ namespace System.Collections.Generic
         bool ICollection<KeyValuePair<TKey, TValue>>.Contains(KeyValuePair<TKey, TValue> item)
         {
             int i = FindEntry(item.Key);
-            return i >= 0 && EqualityHelper.Equals(_entries[i].value, item.Value);
+            return i >= 0 && EqualityComparer<TValue>.Default.Equals(_entries[i].value, item.Value);
         }
 
         /// <summary>
@@ -332,6 +365,8 @@ namespace System.Collections.Generic
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
+        private bool KeyEquals(TKey x, TKey y) => _comparer == null ? x.Equals(y) : _comparer.Equals(x, y);
+
         private int FindEntry(TKey key)
         {
             if (key == null)
@@ -341,12 +376,12 @@ namespace System.Collections.Generic
 
             if (_buckets.Length > 0)
             {
-                uint hashCode = (uint)key.GetHashCode();
+                uint hashCode = (uint)(_comparer == null ? key.GetHashCode() : _comparer.GetHashCode(key));
                 int i = _buckets[hashCode % (uint)_buckets.Length];
 
                 while (i >= 0)
                 {
-                    if (_entries[i].hashCode == hashCode && _entries[i].key.Equals(key))
+                    if (_entries[i].hashCode == hashCode && KeyEquals(_entries[i].key, key))
                     {
                         return i;
                     }
@@ -372,12 +407,12 @@ namespace System.Collections.Generic
                 throw new ArgumentNullException();
             }
 
-            uint hashCode = (uint)key.GetHashCode();
+            uint hashCode = (uint)(_comparer == null ? key.GetHashCode() : _comparer.GetHashCode(key));
             int targetBucket = (int)(hashCode % (uint)_buckets.Length);
 
             for (int i = _buckets[targetBucket]; i >= 0; i = _entries[i].next)
             {
-                if (_entries[i].hashCode == hashCode && _entries[i].key.Equals(key))
+                if (_entries[i].hashCode == hashCode && KeyEquals(_entries[i].key, key))
                 {
                     if (behavior == InsertionBehavior.OverwriteExisting)
                     {
@@ -957,19 +992,6 @@ namespace System.Collections.Generic
             }
 
             return candidate == 2;
-        }
-    }
-
-    internal static class EqualityHelper
-    {
-        public static bool Equals<T>(T x, T y)
-        {
-            if (x == null)
-            {
-                return y == null;
-            }
-
-            return x.Equals(y);
         }
     }
 }

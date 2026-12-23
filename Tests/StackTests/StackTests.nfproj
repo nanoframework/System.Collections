@@ -29,6 +29,7 @@
     <Compile Include="..\QueueTests\TestObjects.cs">
       <Link>TestObjects.cs</Link>
     </Compile>
+    <Compile Include="StackCoverageTests.cs" />
     <Compile Include="StackTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

@@ -29,7 +29,12 @@
     <Compile Include="ArrayGenericElementListTests.cs" />
     <Compile Include="ArrayGenericInterfaceTests.cs" />
     <Compile Include="CollectionTestBase.cs" />
+    <Compile Include="ComparerTests.cs" />
+    <Compile Include="DictionaryCoverageTests.cs" />
     <Compile Include="DictionaryTests.cs" />
+    <Compile Include="EqualityComparerTests.cs" />
+    <Compile Include="ListCoverageTests.cs" />
+    <Compile Include="ListSortSearchTests.cs" />
     <Compile Include="ListTests.cs" />
     <Compile Include="VarianceTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
