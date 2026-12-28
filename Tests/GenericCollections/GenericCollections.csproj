@@ -1,7 +1,6 @@
 <Project Sdk="nanoFramework.NET.Sdk/1.0.0-preview.38">
   <PropertyGroup>
     <RootNamespace>GenericCollections</RootNamespace>
-    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
   <ItemGroup>
