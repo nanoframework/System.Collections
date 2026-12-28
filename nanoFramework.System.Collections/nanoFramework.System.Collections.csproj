@@ -5,13 +5,10 @@
     <AssemblyName>nanoFramework.System.Collections</AssemblyName>
 
     <AssemblyTitle>nanoFramework.System.Collections</AssemblyTitle>
+    <Company>nanoFramework Contributors</Company>
     <AssemblyCompany>nanoFramework Contributors</AssemblyCompany>
     <AssemblyProduct>nanoFramework.System.Collections</AssemblyProduct>
     <AssemblyCopyright>Copyright (c) .NET Foundation and Contributors</AssemblyCopyright>
-    <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
-    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
-    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
-    <GenerateAssemblyCopyrightAttribute>false</GenerateAssemblyCopyrightAttribute>
     <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
     <GenerateRepositoryUrlAttribute>false</GenerateRepositoryUrlAttribute>
 
