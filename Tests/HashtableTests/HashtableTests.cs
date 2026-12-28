@@ -454,7 +454,7 @@ namespace NFUnitTests
         [TestMethod]
         public void ContainsKey_NullKey_ThrowsArgumentNullException()
         {
-            Assert.ThrowsExactly<NullReferenceException>(() =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
                 {
                     var hash1 = new Hashtable();
 
@@ -465,7 +465,7 @@ namespace NFUnitTests
 
                     foreach (Hashtable hashtableType in hashtableTypes)
                     {
-                        hashtableType.Contains(null);
+                        Assert.IsFalse(hashtableType.Contains(null));
                     }
                 });
         }

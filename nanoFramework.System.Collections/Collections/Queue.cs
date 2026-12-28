@@ -16,12 +16,16 @@ namespace System.Collections
     [DebuggerDisplay("Count = {Count}")]
 #endif // NANOCLR_REFLECTION
     [Serializable]
-    public class Queue : ICollection, ICloneable
+    public class Queue : ICollection, ICloneable, IVersionedCollection
     {
+        // Field order is used by native code: keep in sync with CLR_RT_HeapBlock_Queue in nanoCLR_Runtime__HeapBlock.h
         private Object[] _array;
         private int _head;     // First valid element in the queue
         private int _tail;     // Last valid element in the queue
         private int _size;     // Number of elements.
+#pragma warning disable CS0649 // assigned by native code
+        private int _version;  // Incremented by Enqueue, Dequeue and Clear (native)
+#pragma warning restore CS0649
 
         // Keep in-sync with c_DefaultCapacity in CLR_RT_HeapBlock_Queue in NANOCLR_Runtime__HeapBlock.h
         private const int DefaultCapacity = 4;
@@ -124,12 +128,10 @@ namespace System.Collections
         /// <returns>An IEnumerator for the Queue.</returns>
         public virtual IEnumerator GetEnumerator()
         {
-            var endIndex = _tail;
-
-            if (_size > 0 && _tail <= _head) endIndex += _array.Length;
-
-            return new Array.SzArrayEnumerator(_array, _head, endIndex);
+            return new VersionedArrayEnumerator(this, _array, _head, _size);
         }
+
+        int IVersionedCollection.Version => _version;
 
         /// <summary>
         /// Removes and returns the object at the beginning of the Queue.

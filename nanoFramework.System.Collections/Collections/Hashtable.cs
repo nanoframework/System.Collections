@@ -13,7 +13,14 @@ namespace System.Collections
     /// Initializes a new instance of the <see cref="Hashtable"/> class.
     /// </summary>
     /// <remarks>
-    /// The implementation for .NET nanoFramework, unlike the full .NET, doesn't support collisions so every key has to be truly unique through it's <see cref="object.GetHashCode"/>.
+    /// <para>
+    /// Keys are compared with the runtime's built-in equality: value equality for strings and boxed value types, reference equality for any other object.
+    /// Unlike the full .NET, an override of <see cref="object.Equals(object)"/> on the key type is not called.
+    /// Keys whose <see cref="object.GetHashCode"/> collide are supported.
+    /// </para>
+    /// <para>
+    /// A <see cref="Hashtable"/> is not thread safe. To access it from multiple threads, synchronize on <see cref="SyncRoot"/>.
+    /// </para>
     /// </remarks>
     [Serializable]
     public class Hashtable : ICloneable, IDictionary
@@ -26,10 +33,6 @@ namespace System.Collections
         private float _loadFactor;
         private int _count;
         private int _version;
-
-        // this is used as the lock object 
-        // a lock is required because multiple threads can access the Hashtable
-        private static readonly object _syncLock = new();
 
         /// <summary>
         /// Initializes a new, empty instance of the <see cref="Hashtable"/> class using the default initial capacity, load factor, hash code provider and comparer.
@@ -162,35 +165,32 @@ namespace System.Collections
         /// </remarks>
         public object Clone()
         {
-            lock (_syncLock)
+            Hashtable ht = new(_buckets.Length)
             {
-                Hashtable ht = new(_buckets.Length)
+                _count = 0,
+                _loadFactor = _loadFactor,
+                _version = _version
+            };
+
+            int bucket = _buckets.Length;
+
+            while (bucket > 0)
+            {
+                bucket--;
+
+                // can only copy buckets that aren't null
+                if (_buckets[bucket] != null)
                 {
-                    _count = 0,
-                    _loadFactor = _loadFactor,
-                    _version = _version
-                };
+                    object keyv = _buckets[bucket]._key;
 
-                int bucket = _buckets.Length;
-
-                while (bucket > 0)
-                {
-                    bucket--;
-
-                    // can only copy buckets that aren't null
-                    if (_buckets[bucket] != null)
+                    if (keyv != null)
                     {
-                        object keyv = _buckets[bucket]._key;
-
-                        if (keyv != null)
-                        {
-                            ht[keyv] = _buckets[bucket]._value;
-                        }
+                        ht[keyv] = _buckets[bucket]._value;
                     }
                 }
-
-                return ht;
             }
+
+            return ht;
         }
 
         #endregion ICloneable Members
@@ -276,7 +276,7 @@ namespace System.Collections
                 throw new ArgumentNullException();
             }
 
-            if (arrayIndex < 0 || arrayIndex > _buckets.Length)
+            if (arrayIndex < 0)
             {
 #pragma warning disable S112 // General exceptions should never be thrown
                 throw new ArgumentOutOfRangeException();
@@ -290,22 +290,19 @@ namespace System.Collections
 #pragma warning restore S112 // General exceptions should never be thrown
             }
 
-            lock (_syncLock)
+            int j = 0;
+
+            for (int i = _buckets.Length; --i >= 0;)
             {
-                int j = 0;
-
-                for (int i = _buckets.Length; --i >= 0;)
+                // can only work with buckets that aren't null
+                if (_buckets[i] != null)
                 {
-                    // can only work with buckets that aren't null
-                    if (_buckets[i] != null)
-                    {
-                        object keyv = _buckets[i]._key;
+                    object keyv = _buckets[i]._key;
 
-                        if ((keyv != null) && (keyv != _buckets))
-                        {
-                            ((IList)array)[arrayIndex + j] = new DictionaryEntry(keyv, _buckets[i]._value);
-                            j++;
-                        }
+                    if ((keyv != null) && (keyv != _buckets))
+                    {
+                        ((IList)array)[arrayIndex + j] = new DictionaryEntry(keyv, _buckets[i]._value);
+                        j++;
                     }
                 }
             }
@@ -406,11 +403,16 @@ namespace System.Collections
         /// <see cref="Contains"/> implements <see cref="IDictionary.Contains"/>.
         /// </para>
         /// <para>
-        /// This method uses the collection's objects' <see cref="object.Equals(object)"/> method on item to determine whether item exists.
+        /// Keys are compared with the runtime's built-in equality, see the <see cref="Hashtable"/> remarks.
         /// </para>
         /// </remarks>
         public bool Contains(object key)
         {
+            if (key == null)
+            {
+                throw new ArgumentNullException();
+            }
+
             return ContainsNative(
                 key,
                 key.GetHashCode());
@@ -636,22 +638,19 @@ namespace System.Collections
         {
             Debug.Assert(array != null);
 
-            lock (_syncLock)
+            int j = 0;
+
+            for (int i = _buckets.Length; --i >= 0;)
             {
-                int j = 0;
-
-                for (int i = _buckets.Length; --i >= 0;)
+                // can only work with buckets that aren't null
+                if (_buckets[i] != null)
                 {
-                    // can only work with buckets that aren't null
-                    if (_buckets[i] != null)
-                    {
-                        object keyv = _buckets[i]._key;
+                    object keyv = _buckets[i]._key;
 
-                        if ((keyv != null) && (keyv != _buckets))
-                        {
-                            ((IList)array)[arrayIndex + j] = keyv;
-                            j++;
-                        }
+                    if ((keyv != null) && (keyv != _buckets))
+                    {
+                        ((IList)array)[arrayIndex + j] = keyv;
+                        j++;
                     }
                 }
             }
@@ -664,22 +663,19 @@ namespace System.Collections
         {
             Debug.Assert(array != null);
 
-            lock (_syncLock)
+            int j = 0;
+
+            for (int i = _buckets.Length; --i >= 0;)
             {
-                int j = 0;
-
-                for (int i = _buckets.Length; --i >= 0;)
+                // can only work with buckets that aren't null
+                if (_buckets[i] != null)
                 {
-                    // can only work with buckets that aren't null
-                    if (_buckets[i] != null)
-                    {
-                        object keyv = _buckets[i]._key;
+                    object keyv = _buckets[i]._key;
 
-                        if ((keyv != null) && (keyv != _buckets))
-                        {
-                            ((IList)array)[arrayIndex + j] = _buckets[i]._value;
-                            j++;
-                        }
+                    if ((keyv != null) && (keyv != _buckets))
+                    {
+                        ((IList)array)[arrayIndex + j] = _buckets[i]._value;
+                        j++;
                     }
                 }
             }

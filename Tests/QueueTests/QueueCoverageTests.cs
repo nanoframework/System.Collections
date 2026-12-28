@@ -301,5 +301,118 @@ namespace NFUnitTests
                 queue.CopyTo(new object[5], 6);
             });
         }
+
+        [TestMethod]
+        public void Queue_Enumerator_MoveNext_AfterAdd_Throws()
+        {
+            Queue c = new Queue();
+            c.Enqueue(1);
+            c.Enqueue(2);
+
+            IEnumerator e = c.GetEnumerator();
+            Assert.IsTrue(e.MoveNext());
+
+            c.Enqueue(3);
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsTrue(e.MoveNext()); });
+            Assert.ThrowsExactly<InvalidOperationException>(() => { e.Reset(); });
+        }
+
+        [TestMethod]
+        public void Queue_Enumerator_MoveNext_AfterRemove_Throws()
+        {
+            Queue c = new Queue();
+            c.Enqueue(1);
+            c.Enqueue(2);
+
+            IEnumerator e = c.GetEnumerator();
+            Assert.IsTrue(e.MoveNext());
+
+            Assert.AreEqual(c.Peek(), c.Dequeue());
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsTrue(e.MoveNext()); });
+        }
+
+        [TestMethod]
+        public void Queue_Enumerator_MoveNext_AfterClear_Throws()
+        {
+            Queue c = new Queue();
+            c.Enqueue(1);
+
+            IEnumerator e = c.GetEnumerator();
+
+            c.Clear();
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsFalse(e.MoveNext()); });
+        }
+
+        [TestMethod]
+        public void Queue_Enumerator_MoveNext_AfterAddThenRemove_Throws()
+        {
+            Queue c = new Queue();
+            c.Enqueue(1);
+            c.Enqueue(2);
+
+            IEnumerator e = c.GetEnumerator();
+
+            // count and storage end up as before: only a version check catches this
+            c.Enqueue(3);
+            Assert.IsNotNull(c.Dequeue());
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsTrue(e.MoveNext()); });
+        }
+
+        [TestMethod]
+        public void Queue_Enumerator_ForeachWithMutation_Throws()
+        {
+            Queue c = new Queue();
+            c.Enqueue(1);
+            c.Enqueue(2);
+
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
+            {
+                foreach (object item in c)
+                {
+                    c.Enqueue(item);
+                }
+            });
+        }
+
+        [TestMethod]
+        public void Queue_Enumerator_NonMutatingCalls_DoNotInvalidate()
+        {
+            Queue c = new Queue();
+            c.Enqueue(1);
+            c.Enqueue(2);
+
+            IEnumerator e = c.GetEnumerator();
+            Assert.IsTrue(e.MoveNext());
+
+            Assert.IsNotNull(c.Peek());
+            Assert.IsTrue(c.Contains(1));
+            Assert.AreEqual(2, c.ToArray().Length);
+            Assert.AreEqual(2, ((Queue)c.Clone()).Count);
+            c.CopyTo(new object[2], 0);
+
+            Assert.IsTrue(e.MoveNext());
+            Assert.IsFalse(e.MoveNext());
+            e.Reset();
+            Assert.IsTrue(e.MoveNext());
+        }
+
+        [TestMethod]
+        public void Queue_Enumerator_Current_BeforeStartOrAfterEnd_Throws()
+        {
+            Queue c = new Queue();
+            c.Enqueue(1);
+
+            IEnumerator e = c.GetEnumerator();
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsNotNull(e.Current); });
+            Assert.IsTrue(e.MoveNext());
+            Assert.AreEqual(1, (int)e.Current);
+            Assert.IsFalse(e.MoveNext());
+            Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsNotNull(e.Current); });
+        }
     }
 }
