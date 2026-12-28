@@ -40,7 +40,7 @@ See the [System.Collections API reference](https://docs.nanoframework.net/api/Sy
 
 ## Differences from .NET
 
-`Hashtable` doesn't support hash collisions: every key must return a unique `GetHashCode()` value.
+`Hashtable` compares keys with the runtime's built-in equality (value equality for strings and boxed value types, reference equality for other objects): an `Equals` override on the key type isn't called. Keys with colliding `GetHashCode()` values are supported.
 
 [//]: # (BEGIN nf-footer: managed centrally, do not edit in this repo)
 ---

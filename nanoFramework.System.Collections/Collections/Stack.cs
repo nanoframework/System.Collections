@@ -16,10 +16,14 @@ namespace System.Collections
 #if NANOCLR_REFLECTION
     [DebuggerDisplay("Count = {Count}")]
 #endif // NANOCLR_REFLECTION
-    public class Stack : ICollection, ICloneable
+    public class Stack : ICollection, ICloneable, IVersionedCollection
     {
+        // Field order is used by native code: keep in sync with CLR_RT_HeapBlock_Stack in nanoCLR_Runtime__HeapBlock.h
         private Object[] _array;   // Storage for stack elements
         private int _size;         // Number of items in the stack.
+#pragma warning disable CS0649 // assigned by native code
+        private int _version;      // Incremented by Push, Pop and Clear (native)
+#pragma warning restore CS0649
 
         // Keep in-sync with c_DefaultCapacity in CLR_RT_HeapBlock_Stack in NANOCLR_Runtime__HeapBlock.h
         private const int DefaultCapacity = 4;
@@ -128,9 +132,10 @@ namespace System.Collections
         /// <returns>An IEnumerator for the Stack.</returns>
         public virtual IEnumerator GetEnumerator()
         {
-            var capacity = _array.Length;
-            return new Array.SzArrayEnumerator(_array, capacity - _size, capacity);
+            return new VersionedArrayEnumerator(this, _array, _array.Length - _size, _size);
         }
+
+        int IVersionedCollection.Version => _version;
 
         /// <summary>
         /// Returns the object at the top of the Stack without removing it.

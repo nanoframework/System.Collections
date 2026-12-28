@@ -280,5 +280,118 @@ namespace NFUnitTests
                 stack.CopyTo(new object[5], 6);
             });
         }
+
+        [TestMethod]
+        public void Stack_Enumerator_MoveNext_AfterAdd_Throws()
+        {
+            Stack c = new Stack();
+            c.Push(1);
+            c.Push(2);
+
+            IEnumerator e = c.GetEnumerator();
+            Assert.IsTrue(e.MoveNext());
+
+            c.Push(3);
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsTrue(e.MoveNext()); });
+            Assert.ThrowsExactly<InvalidOperationException>(() => { e.Reset(); });
+        }
+
+        [TestMethod]
+        public void Stack_Enumerator_MoveNext_AfterRemove_Throws()
+        {
+            Stack c = new Stack();
+            c.Push(1);
+            c.Push(2);
+
+            IEnumerator e = c.GetEnumerator();
+            Assert.IsTrue(e.MoveNext());
+
+            Assert.AreEqual(c.Peek(), c.Pop());
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsTrue(e.MoveNext()); });
+        }
+
+        [TestMethod]
+        public void Stack_Enumerator_MoveNext_AfterClear_Throws()
+        {
+            Stack c = new Stack();
+            c.Push(1);
+
+            IEnumerator e = c.GetEnumerator();
+
+            c.Clear();
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsFalse(e.MoveNext()); });
+        }
+
+        [TestMethod]
+        public void Stack_Enumerator_MoveNext_AfterAddThenRemove_Throws()
+        {
+            Stack c = new Stack();
+            c.Push(1);
+            c.Push(2);
+
+            IEnumerator e = c.GetEnumerator();
+
+            // count and storage end up as before: only a version check catches this
+            c.Push(3);
+            Assert.IsNotNull(c.Pop());
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsTrue(e.MoveNext()); });
+        }
+
+        [TestMethod]
+        public void Stack_Enumerator_ForeachWithMutation_Throws()
+        {
+            Stack c = new Stack();
+            c.Push(1);
+            c.Push(2);
+
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
+            {
+                foreach (object item in c)
+                {
+                    c.Push(item);
+                }
+            });
+        }
+
+        [TestMethod]
+        public void Stack_Enumerator_NonMutatingCalls_DoNotInvalidate()
+        {
+            Stack c = new Stack();
+            c.Push(1);
+            c.Push(2);
+
+            IEnumerator e = c.GetEnumerator();
+            Assert.IsTrue(e.MoveNext());
+
+            Assert.IsNotNull(c.Peek());
+            Assert.IsTrue(c.Contains(1));
+            Assert.AreEqual(2, c.ToArray().Length);
+            Assert.AreEqual(2, ((Stack)c.Clone()).Count);
+            c.CopyTo(new object[2], 0);
+
+            Assert.IsTrue(e.MoveNext());
+            Assert.IsFalse(e.MoveNext());
+            e.Reset();
+            Assert.IsTrue(e.MoveNext());
+        }
+
+        [TestMethod]
+        public void Stack_Enumerator_Current_BeforeStartOrAfterEnd_Throws()
+        {
+            Stack c = new Stack();
+            c.Push(1);
+
+            IEnumerator e = c.GetEnumerator();
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsNotNull(e.Current); });
+            Assert.IsTrue(e.MoveNext());
+            Assert.AreEqual(1, (int)e.Current);
+            Assert.IsFalse(e.MoveNext());
+            Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsNotNull(e.Current); });
+        }
     }
 }
