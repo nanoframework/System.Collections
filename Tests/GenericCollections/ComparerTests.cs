@@ -175,7 +175,7 @@ namespace GenericCollections
         {
             Comparer<NotComparable> comparer = Comparer<NotComparable>.Default;
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 int result = comparer.Compare(new NotComparable(), new NotComparable());
                 Assert.AreEqual(0, result);
@@ -214,7 +214,7 @@ namespace GenericCollections
         [TestMethod]
         public void Comparer_Create_NullThrows()
         {
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 Comparer<int> comparer = Comparer<int>.Create(null);
                 Assert.IsNull(comparer);
@@ -226,7 +226,7 @@ namespace GenericCollections
         {
             Comparer<int> comparer = Comparer<int>.Create((x, y) => throw new InvalidOperationException());
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 int result = comparer.Compare(1, 2);
                 Assert.AreEqual(0, result);
@@ -413,7 +413,7 @@ namespace GenericCollections
             Assert.IsTrue(comparer.Compare(1.0f, 2.0f) < 0);
             Assert.IsTrue(comparer.Compare("a", "b") < 0);
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 int result = comparer.Compare(1, 2L);
                 Assert.AreEqual(0, result);

@@ -61,14 +61,12 @@ namespace NFUnitTests
         [TestMethod]
         public void Ctor_Int_Invalid()
         {
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException),
-                () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
                 {
                     new Hashtable(-1);
                 });
 
-            Assert.ThrowsException(typeof(ArgumentException),
-                () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
                 {
                     new Hashtable(int.MaxValue);
                 });
@@ -186,9 +184,7 @@ namespace NFUnitTests
 
             // try to add the key again
 
-            Assert.ThrowsException(
-                typeof(ArgumentException),
-                () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
                 {
                     hashtable.Add(initialKey, "some value");
                 },
@@ -458,9 +454,7 @@ namespace NFUnitTests
         [TestMethod]
         public void ContainsKey_NullKey_ThrowsArgumentNullException()
         {
-            Assert.ThrowsException(
-                typeof(NullReferenceException),
-                () =>
+            Assert.ThrowsExactly<NullReferenceException>(() =>
                 {
                     var hash1 = new Hashtable();
 
@@ -515,8 +509,7 @@ namespace NFUnitTests
         [TestMethod]
         public void Values_ModifyingHashtable_WhileEnumerating()
         {
-            Assert.ThrowsException(typeof(InvalidOperationException),
-                () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
                 {
                     Hashtable hash = CreateStringHashtable(10);
 
@@ -750,7 +743,7 @@ namespace NFUnitTests
             MyClassTypeEntry entry = vals[vals.Length / 2];
             string key = MyClassTypeEntry.GetKey(entry.IntegerValue, entry.GuidValue);
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 t.Add(key, new MyClassTypeEntry());
 
@@ -770,7 +763,7 @@ namespace NFUnitTests
 
             int duplicate = ht.Count / 4;
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 ht.Add(duplicate, duplicate);
 
@@ -783,7 +776,7 @@ namespace NFUnitTests
 
             duplicate = ht.Count / 2;
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 ht.Add(duplicate, duplicate);
 
@@ -837,7 +830,7 @@ namespace NFUnitTests
         {
             Hashtable ht = CreateIntHashtable(10);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 ht.Add(null, 9999);
 

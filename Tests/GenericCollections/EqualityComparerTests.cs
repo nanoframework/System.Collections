@@ -187,7 +187,7 @@ namespace GenericCollections
         [TestMethod]
         public void Dictionary_Constructor_NegativeCapacityWithComparer_Throws()
         {
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 Dictionary<int, int> dict = new Dictionary<int, int>(-1, new ModuloComparer());
                 Assert.IsNull(dict);
@@ -215,7 +215,7 @@ namespace GenericCollections
             source.Add("one", 1);
             source.Add("ONE", 2);
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 Dictionary<string, int> dict = new Dictionary<string, int>(source, new CaseInsensitiveComparer());
                 Assert.IsNull(dict);
@@ -225,7 +225,7 @@ namespace GenericCollections
         [TestMethod]
         public void Dictionary_Constructor_NullDictionaryWithComparer_Throws()
         {
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 Dictionary<string, int> dict = new Dictionary<string, int>(null, new CaseInsensitiveComparer());
                 Assert.IsNull(dict);
@@ -238,7 +238,7 @@ namespace GenericCollections
             Dictionary<int, string> dict = new Dictionary<int, string>(new ModuloComparer());
             dict.Add(1, "a");
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 dict.Add(11, "b");
             });

@@ -30,7 +30,7 @@ namespace NFUnitTests
         {
             Stack stack = new Stack();
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object item = stack.Pop();
                 Assert.IsNull(item);
@@ -42,7 +42,7 @@ namespace NFUnitTests
         {
             Stack stack = new Stack();
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object item = stack.Peek();
                 Assert.IsNull(item);
@@ -133,7 +133,7 @@ namespace NFUnitTests
             stack.Push(1);
             stack.Push(2);
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 stack.CopyTo(new object[1], 0);
             });
@@ -265,17 +265,17 @@ namespace NFUnitTests
             Stack stack = new Stack();
             stack.Push(1);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 stack.CopyTo(null, 0);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 stack.CopyTo(new object[5], -1);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 stack.CopyTo(new object[5], 6);
             });

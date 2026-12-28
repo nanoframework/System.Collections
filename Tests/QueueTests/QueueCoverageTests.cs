@@ -30,7 +30,7 @@ namespace NFUnitTests
         {
             Queue queue = new Queue();
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object item = queue.Dequeue();
                 Assert.IsNull(item);
@@ -42,7 +42,7 @@ namespace NFUnitTests
         {
             Queue queue = new Queue();
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object item = queue.Peek();
                 Assert.IsNull(item);
@@ -154,7 +154,7 @@ namespace NFUnitTests
             queue.Enqueue(1);
             queue.Enqueue(2);
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 queue.CopyTo(new object[1], 0);
             });
@@ -286,17 +286,17 @@ namespace NFUnitTests
             Queue queue = new Queue();
             queue.Enqueue(1);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 queue.CopyTo(null, 0);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 queue.CopyTo(new object[5], -1);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 queue.CopyTo(new object[5], 6);
             });

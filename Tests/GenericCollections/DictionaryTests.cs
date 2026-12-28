@@ -66,7 +66,7 @@ namespace GenericCollections
         [TestMethod]
         public void Dictionary_Constructor_NullThrows()
         {
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 var _ = new Dictionary<int, string>((IDictionary<int, string>)null);
             });
@@ -93,7 +93,7 @@ namespace GenericCollections
             var dict = new Dictionary<int, int>();
             dict.Add(1, 10);
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 dict.Add(1, 20);
             });
@@ -104,7 +104,7 @@ namespace GenericCollections
         {
             var dict = new Dictionary<string, int>();
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 dict.Add(null, 42);
             });
@@ -154,7 +154,7 @@ namespace GenericCollections
             var dict = new Dictionary<int, string>();
             dict.Add(1, "one");
 
-            Assert.ThrowsException(typeof(KeyNotFoundException), () =>
+            Assert.ThrowsExactly<KeyNotFoundException>(() =>
             {
                 var _ = dict[99];
             });
@@ -367,7 +367,7 @@ namespace GenericCollections
             var dict = new Dictionary<int, string>();
             dict.Add(1, "one");
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 dict.CopyTo(null, 0);
             });
@@ -381,7 +381,7 @@ namespace GenericCollections
             dict.Add(2, "two");
             dict.Add(3, "three");
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 dict.CopyTo(new KeyValuePair<int, string>[2], 0);
             });

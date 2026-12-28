@@ -227,7 +227,7 @@ namespace GenericCollections
             list.Add(new Person("a", 1));
             list.Add(new Person("b", 2));
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 list.Sort();
             });
@@ -314,7 +314,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(1, 2);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 list.Sort((Comparison<int>)null);
             });
@@ -438,22 +438,22 @@ namespace GenericCollections
         {
             List<int> list = MakeList(3, 2, 1);
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 list.Sort(-1, 1, null);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 list.Sort(0, -1, null);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 list.Sort(1, 3, null);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 list.Sort(4, 0, null);
             });
@@ -464,7 +464,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(3, 2, 1);
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 foreach (int item in list)
                 {
@@ -478,7 +478,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(3, 2, 1);
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 list.Sort((x, y) => throw new InvalidOperationException());
             });
@@ -540,12 +540,12 @@ namespace GenericCollections
         {
             List<int> list = MakeList(3, 2, 1);
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 list.Sort((x, y) => throw new IndexOutOfRangeException());
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 list.Sort(new IndexOutOfRangeComparer());
             });
@@ -561,7 +561,7 @@ namespace GenericCollections
                 {
                     List<int> list = MakeShuffled(count);
 
-                    Assert.ThrowsException(typeof(InvalidOperationException), () =>
+                    Assert.ThrowsExactly<InvalidOperationException>(() =>
                     {
                         list.Sort(new ThrowingComparer(calls));
                     });
@@ -577,12 +577,12 @@ namespace GenericCollections
             List<int> list = MakeList(3, 2, 1);
             IEnumerator<int> enumerator = list.GetEnumerator();
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 list.Sort(new ThrowingComparer(1));
             });
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 bool moved = enumerator.MoveNext();
                 Assert.IsTrue(moved);
@@ -691,19 +691,19 @@ namespace GenericCollections
         {
             List<int> list = MakeList(1, 2, 3);
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 int result = list.BinarySearch(-1, 1, 1, null);
                 Assert.AreEqual(0, result);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 int result = list.BinarySearch(0, -1, 1, null);
                 Assert.AreEqual(0, result);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 int result = list.BinarySearch(2, 2, 1, null);
                 Assert.AreEqual(0, result);
@@ -716,7 +716,7 @@ namespace GenericCollections
             List<Person> list = new List<Person>();
             list.Add(new Person("a", 1));
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 int result = list.BinarySearch(new Person("b", 2));
                 Assert.AreEqual(0, result);
@@ -780,7 +780,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(1);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 int result = list.Find(null);
                 Assert.AreEqual(0, result);
@@ -830,37 +830,37 @@ namespace GenericCollections
         {
             List<int> list = MakeList(1, 2, 3);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 int result = list.FindIndex(null);
                 Assert.AreEqual(0, result);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 int result = list.FindIndex(-1, x => true);
                 Assert.AreEqual(0, result);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 int result = list.FindIndex(4, x => true);
                 Assert.AreEqual(0, result);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 int result = list.FindIndex(0, -1, x => true);
                 Assert.AreEqual(0, result);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 int result = list.FindIndex(1, 3, x => true);
                 Assert.AreEqual(0, result);
             });
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 int result = list.FindIndex(0, 1, null);
                 Assert.AreEqual(0, result);
@@ -896,7 +896,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(1);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 int result = list.FindLast(null);
                 Assert.AreEqual(0, result);
@@ -950,7 +950,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(1);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 List<int> result = list.FindAll(null);
                 Assert.IsNull(result);
@@ -972,7 +972,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(1);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 bool result = list.Exists(null);
                 Assert.IsFalse(result);
@@ -994,7 +994,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(1);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 bool result = list.TrueForAll(null);
                 Assert.IsFalse(result);
@@ -1073,7 +1073,7 @@ namespace GenericCollections
             List<int> list = MakeList(1, 2, 3, 4, 5, 6);
             IEnumerator<int> enumerator = list.GetEnumerator();
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 int removed = list.RemoveAll(x =>
                 {
@@ -1095,7 +1095,7 @@ namespace GenericCollections
             Assert.AreEqual(5, list[2]);
             Assert.AreEqual(6, list[3]);
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 bool moved = enumerator.MoveNext();
                 Assert.IsTrue(moved);
@@ -1141,7 +1141,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(1, 2, 3);
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 foreach (int item in list)
                 {
@@ -1155,7 +1155,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(1);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 int result = list.RemoveAll(null);
                 Assert.AreEqual(0, result);

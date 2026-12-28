@@ -58,12 +58,12 @@ namespace GenericCollections
             List<int> list = MakeList(3);
             int[] target = new int[10];
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 list.CopyTo(2, target, 0, 2);
             });
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 list.CopyTo(0, null, 0, 1);
             });
@@ -87,7 +87,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(3);
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 list.CopyTo(new int[2], 0);
             });
@@ -98,7 +98,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(3);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 list.CopyTo(null, 0);
             });
@@ -124,7 +124,7 @@ namespace GenericCollections
         {
             ICollection collection = MakeList(2);
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 collection.CopyTo(new string[2], 0);
             });
@@ -171,7 +171,7 @@ namespace GenericCollections
         {
             IList list = new List<int>();
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 list.Add("text");
             });
@@ -211,12 +211,12 @@ namespace GenericCollections
             Assert.AreEqual(3, list.Count);
             Assert.AreEqual(2, list[1]);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 list.Insert(0, null);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 list.Insert(0, "text");
             });
@@ -232,12 +232,12 @@ namespace GenericCollections
 
             Assert.AreEqual(99, list[0]);
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 list[0] = "text";
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 list[5] = 1;
             });
@@ -326,13 +326,13 @@ namespace GenericCollections
         {
             List<int> list = MakeList(2);
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 int value = list[-1];
                 Assert.AreEqual(0, value);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 list[-1] = 1;
             });
@@ -356,7 +356,7 @@ namespace GenericCollections
         {
             List<int> list = MakeList(2);
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 list.Insert(-1, 5);
             });
@@ -396,7 +396,7 @@ namespace GenericCollections
             List<int> list = MakeList(1);
             IEnumerator enumerator = ((IEnumerable)list).GetEnumerator();
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object current = enumerator.Current;
                 Assert.IsNull(current);
@@ -406,7 +406,7 @@ namespace GenericCollections
             Assert.AreEqual(0, (int)enumerator.Current);
             Assert.IsFalse(enumerator.MoveNext());
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object current = enumerator.Current;
                 Assert.IsNull(current);
@@ -421,7 +421,7 @@ namespace GenericCollections
 
             list.Add(5);
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 enumerator.Reset();
             });
@@ -514,27 +514,27 @@ namespace GenericCollections
             List<int> list = MakeList(3);
             int[] target = new int[5];
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 list.CopyTo(target, -1);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 list.CopyTo(-1, target, 0, 1);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 list.CopyTo(0, target, -1, 1);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 list.CopyTo(0, target, 0, -1);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 list.CopyTo(0, target, 4, 2);
             });
@@ -545,17 +545,17 @@ namespace GenericCollections
         {
             ICollection collection = MakeList(3);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 collection.CopyTo(null, 0);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 collection.CopyTo(new int[3], -1);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 collection.CopyTo(new int[3], 1);
             });
@@ -567,12 +567,12 @@ namespace GenericCollections
             IList list = new List<int>();
             list.Add(1);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 list.Add(null);
             });
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 list[0] = null;
             });
