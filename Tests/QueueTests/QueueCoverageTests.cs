@@ -414,5 +414,148 @@ namespace NFUnitTests
             Assert.IsFalse(e.MoveNext());
             Assert.ThrowsExactly<InvalidOperationException>(() => { Assert.IsNotNull(e.Current); });
         }
+
+        [TestMethod]
+        public void Queue_Grow_KeepsOrder()
+        {
+            Queue queue = new Queue();
+
+            // default capacity is 4: grows twice
+            for (int i = 0; i < 10; i++)
+            {
+                queue.Enqueue(i);
+            }
+
+            Assert.AreEqual(10, queue.Count);
+            AssertQueueContent(queue, 0, 10);
+
+            for (int i = 0; i < 10; i++)
+            {
+                Assert.AreEqual(i, (int)queue.Dequeue());
+            }
+
+            Assert.AreEqual(0, queue.Count);
+        }
+
+        [TestMethod]
+        public void Queue_Grow_WhenWrapped_KeepsOrder()
+        {
+            Queue queue = WrappedFullQueue();
+
+            // full and wrapped (tail is behind head): this Enqueue grows the queue
+            queue.Enqueue(6);
+
+            Assert.AreEqual(5, queue.Count);
+            AssertQueueContent(queue, 2, 5);
+
+            for (int i = 2; i <= 6; i++)
+            {
+                Assert.AreEqual(i, (int)queue.Dequeue());
+            }
+
+            Assert.AreEqual(0, queue.Count);
+        }
+
+        [TestMethod]
+        public void Queue_Grow_WhenWrapped_ThenWrapAgain_KeepsOrder()
+        {
+            Queue queue = WrappedFullQueue();
+            int next = 6;
+            int expected = 2;
+
+            // grow, then keep dequeuing and enqueuing so the bigger buffer wraps and grows again
+            for (int round = 0; round < 20; round++)
+            {
+                queue.Enqueue(next++);
+                queue.Enqueue(next++);
+
+                Assert.AreEqual(expected++, (int)queue.Dequeue());
+            }
+
+            Assert.AreEqual(next - expected, queue.Count);
+            AssertQueueContent(queue, expected, next - expected);
+        }
+
+        [TestMethod]
+        public void Queue_Wrapped_CopyTo_ObjectAndTypedArray()
+        {
+            Queue queue = WrappedFullQueue();
+
+            object[] objects = new object[6];
+            queue.CopyTo(objects, 1);
+
+            Assert.IsNull(objects[0]);
+            Assert.AreEqual(2, (int)objects[1]);
+            Assert.AreEqual(3, (int)objects[2]);
+            Assert.AreEqual(4, (int)objects[3]);
+            Assert.AreEqual(5, (int)objects[4]);
+            Assert.IsNull(objects[5]);
+
+            int[] ints = new int[4];
+            queue.CopyTo(ints, 0);
+
+            Assert.AreEqual(2, ints[0]);
+            Assert.AreEqual(3, ints[1]);
+            Assert.AreEqual(4, ints[2]);
+            Assert.AreEqual(5, ints[3]);
+
+            // copying must leave the queue untouched
+            AssertQueueContent(queue, 2, 4);
+        }
+
+        [TestMethod]
+        public void Queue_Grow_Clone_KeepsOrder()
+        {
+            Queue queue = WrappedFullQueue();
+            queue.Enqueue(6);
+
+            Queue clone = (Queue)queue.Clone();
+
+            AssertQueueContent(clone, 2, 5);
+            AssertQueueContent(queue, 2, 5);
+        }
+
+        // Returns a full queue holding 2, 3, 4, 5 whose tail has wrapped behind its head.
+        private static Queue WrappedFullQueue()
+        {
+            Queue queue = new Queue();
+
+            queue.Enqueue(0);
+            queue.Enqueue(1);
+            queue.Enqueue(2);
+            queue.Enqueue(3);
+
+            Assert.AreEqual(0, (int)queue.Dequeue());
+            Assert.AreEqual(1, (int)queue.Dequeue());
+
+            queue.Enqueue(4);
+            queue.Enqueue(5);
+
+            Assert.AreEqual(4, queue.Count);
+
+            return queue;
+        }
+
+        private static void AssertQueueContent(Queue queue, int first, int count)
+        {
+            object[] items = queue.ToArray();
+
+            Assert.AreEqual(count, items.Length);
+
+            for (int i = 0; i < count; i++)
+            {
+                Assert.AreEqual(first + i, (int)items[i]);
+            }
+
+            int expected = first;
+
+            foreach (object item in queue)
+            {
+                Assert.AreEqual(expected++, (int)item);
+            }
+
+            Assert.AreEqual(first + count, expected);
+            Assert.AreEqual(first, (int)queue.Peek());
+        }
     }
 }
