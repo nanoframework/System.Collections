@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="NuGet.Config" />
+    <File Path="version.json" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/GenericCollections/GenericCollections.csproj" />
+    <Project Path="Tests/HashtableTests/HashtableTests.csproj" />
+    <Project Path="Tests/QueueTests/QueueTests.csproj" />
+    <Project Path="Tests/StackTests/StackTests.csproj" />
+  </Folder>
+  <Project Path="nanoFramework.System.Collections/nanoFramework.System.Collections.csproj">
+    <Deploy />
+  </Project>
+</Solution>

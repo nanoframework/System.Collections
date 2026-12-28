@@ -1,36 +1,68 @@
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=nanoframework_lib-nanoFramework.System.Collections&metric=alert_status)](https://sonarcloud.io/dashboard?id=nanoframework_lib-nanoFramework.System.Collections) [![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=nanoframework_lib-nanoFramework.System.Collections&metric=reliability_rating)](https://sonarcloud.io/dashboard?id=nanoframework_lib-nanoFramework.System.Collections) [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![NuGet](https://img.shields.io/nuget/dt/nanoFramework.System.Collections.svg?label=NuGet&style=flat&logo=nuge)](https://www.nuget.org/packages/nanoFramework.System.Collections/) [![#yourfirstpr](https://img.shields.io/badge/first--timers--only-friendly-blue.svg)](https://github.com/nanoframework/Home/blob/main/CONTRIBUTING.md) [![Discord](https://img.shields.io/discord/478725473862549535.svg?logo=discord&logoColor=white&label=Discord&color=7289DA)](https://discord.gg/gCyBu8T)
+[![.NET nanoFramework, supported by the .NET Foundation](https://raw.githubusercontent.com/nanoframework/.github/main/nf-readme-header.png)](https://nanoframework.net/?ref=readme)
 
-![nanoFramework logo](https://raw.githubusercontent.com/nanoframework/Home/main/resources/logo/nanoFramework-repo-logo.png)
+# nanoFramework.System.Collections
 
------
+Use generic and non-generic collections such as `List<T>`, `Dictionary<TKey, TValue>`, `Hashtable`, `Queue` and `Stack` on a .NET nanoFramework device.
 
-### Welcome to the .NET **nanoFramework** System Collections Library repository
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=nanoframework_lib-nanoFramework.System.Collections&metric=alert_status)](https://sonarcloud.io/dashboard?id=nanoframework_lib-nanoFramework.System.Collections) [![Reliability](https://sonarcloud.io/api/project_badges/measure?project=nanoframework_lib-nanoFramework.System.Collections&metric=reliability_rating)](https://sonarcloud.io/dashboard?id=nanoframework_lib-nanoFramework.System.Collections) [![NuGet downloads](https://img.shields.io/nuget/dt/nanoFramework.System.Collections?label=downloads)](https://www.nuget.org/packages/nanoFramework.System.Collections/) [![Discord](https://img.shields.io/discord/478725473862549535?logo=discord&logoColor=white&label=discord&color=7289DA)](https://discord.gg/gCyBu8T)
 
-## Build status
+**[Documentation](https://docs.nanoframework.net/)** · [Report an issue](https://github.com/nanoframework/Home/issues/new/choose)
 
-| Component | Build Status | NuGet Package |
-|:-|---|---|
-| nanoFramework.System.Collections | [![Build Status](https://dev.azure.com/nanoframework/System.Collections/_apis/build/status/System.Collections?repoName=nanoframework%2FSystem.Collections&branchName=main)](https://dev.azure.com/nanoframework/System.Collections/_build/latest?definitionId=54&repoName=nanoframework%2FSystem.Collections&branchName=main) | [![NuGet](https://img.shields.io/nuget/v/nanoFramework.System.Collections.svg?label=NuGet&style=flat&logo=nuge)](https://www.nuget.org/packages/nanoFramework.System.Collections/) |
+## Packages
 
-## Feedback and documentation
+| Package | What it's for | Stable (main) | Preview (develop) |
+|:--|:--|:--|:--|
+| [nanoFramework.System.Collections](https://www.nuget.org/packages/nanoFramework.System.Collections/) | Generic and non-generic collections | [![NuGet](https://img.shields.io/nuget/v/nanoFramework.System.Collections?label=)](https://www.nuget.org/packages/nanoFramework.System.Collections/) [![Build](https://dev.azure.com/nanoframework/System.Collections/_apis/build/status/System.Collections?repoName=nanoframework%2FSystem.Collections&branchName=main)](https://dev.azure.com/nanoframework/System.Collections/_build/latest?definitionId=54&repoName=nanoframework%2FSystem.Collections&branchName=main) | [![NuGet](https://img.shields.io/nuget/vpre/nanoFramework.System.Collections?label=&color=orange)](https://www.nuget.org/packages/nanoFramework.System.Collections/absoluteLatest) [![Build](https://dev.azure.com/nanoframework/System.Collections/_apis/build/status/{{DevPipeline}}?repoName=nanoframework%2FSystem.Collections&branchName=develop)](https://dev.azure.com/nanoframework/System.Collections/_build/latest?definitionId={{DevDefId}}&repoName=nanoframework%2FSystem.Collections&branchName=develop) |
 
-For documentation, providing feedback, issues and finding out how to contribute please refer to the [Home repo](https://github.com/nanoframework/Home).
+## Quick start
 
-Join our Discord community [here](https://discord.gg/gCyBu8T).
+```csharp
+using System.Collections;
+using System.Collections.Generic;
 
-## Credits
+List<string> names = new List<string>();
+names.Add("sensor-1");
+names.Add("sensor-2");
 
-The list of contributors to this project can be found at [CONTRIBUTORS](https://github.com/nanoframework/Home/blob/main/CONTRIBUTORS.md).
+Dictionary<string, int> readings = new Dictionary<string, int>();
+readings["sensor-1"] = 21;
+
+Queue queue = new Queue();
+queue.Enqueue("first");
+queue.Enqueue("second");
+```
+
+## Usage
+
+The package provides `List<T>`, `Dictionary<TKey, TValue>`, the read-only collection interfaces, `Comparer<T>` and `EqualityComparer<T>`, plus the non-generic `Hashtable`, `Queue` and `Stack`.
+
+See the [System.Collections API reference](https://docs.nanoframework.net/api/System.Collections.html) for details.
+
+## Differences from .NET
+
+`Hashtable` doesn't support hash collisions: every key must return a unique `GetHashCode()` value.
+
+[//]: # (BEGIN nf-footer: managed centrally, do not edit in this repo)
+---
+
+## Feedback and support
+
+Ask questions and share what you're building on [Discord](https://discord.gg/gCyBu8T). Report bugs and request features in the [issue tracker](https://github.com/nanoframework/Home/issues/new/choose). For commercial support, talk to one of our [engineering partners](https://nanoframework.net/partner-program/?ref=readme).
+
+## Contributing
+
+Contributions are welcome, including first-timers. Start with the [contributing guide](https://docs.nanoframework.net/content/contributing/index.html). Everyone who has contributed is listed in [CONTRIBUTORS](https://github.com/nanoframework/Home/blob/main/CONTRIBUTORS.md).
+
+## Support the project
+
+.NET nanoFramework is maintained by a small team and its community. If it helps you or your company, please consider [sponsoring the project](https://nanoframework.net/support-nanoframework/?ref=readme).
 
 ## License
 
-The **nanoFramework** Class Libraries are licensed under the [MIT license](LICENSE.md).
+Licensed under the [MIT license](https://github.com/nanoframework/System.Collections/blob/main/LICENSE.md).
 
-## Code of Conduct
+## .NET Foundation and Code of Conduct
 
-This project has adopted the code of conduct defined by the Contributor Covenant to clarify expected behaviour in our community.
-For more information see the [.NET Foundation Code of Conduct](https://dotnetfoundation.org/code-of-conduct).
+This project is supported by the [.NET Foundation](https://dotnetfoundation.org) and follows its [Code of Conduct](https://dotnetfoundation.org/code-of-conduct), based on the Contributor Covenant.
 
-## .NET Foundation
-
-This project is supported by the [.NET Foundation](https://dotnetfoundation.org).
+[//]: # (END nf-footer)

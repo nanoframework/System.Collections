@@ -10,11 +10,11 @@ Key implication for any change: don't assume APIs from desktop `System.Collectio
 
 ## Solution layout
 
-- `nanoFramework.System.Collections.sln` — main solution.
-- `nanoFramework.System.Collections/` — the library project (`nanoFramework.System.Collections.nfproj`, `RootNamespace=System.Collections`, `NF_IsCoreLibrary=True`).
+- `nanoFramework.System.Collections.slnx` — main solution.
+- `nanoFramework.System.Collections/` — the library project (`nanoFramework.System.Collections.csproj`, SDK-style using `nanoFramework.NET.Sdk`, `RootNamespace=System.Collections`, `NanoIsCoreLibrary=true`).
   - `Collections/` — non-generic types: `Hashtable` (+ `Hashtable.Bucket.cs`), `Queue`, `Stack`, `IDictionary`, `IDictionaryEnumerator`, `DictionaryEntry`.
   - `Collections/Generic/` — generic types: `Dictionary<TKey,TValue>`, `List<T>`, `KeyValuePair<TKey,TValue>`, `IDictionary<TKey,TValue>`, `IList<T>`, `IReadOnlyCollection<T>`, `IReadOnlyDictionary<TKey,TValue>`, `IReadOnlyList<T>`, debugger-view helpers.
-- `Tests/` — one `.nfproj` test project per area, each producing an `NFUnitTest` assembly and referencing the library via `ProjectReference`:
+- `Tests/` — one SDK-style `.csproj` test project per area, each producing an `NFUnitTest` assembly and referencing the library via `ProjectReference`:
   - `HashtableTests/`, `QueueTests/`, `StackTests/`, `GenericCollections/` (covers `Dictionary<TKey,TValue>` and `List<T>`).
   - Tests use `nanoFramework.TestFramework` (`[TestClass]`, `[TestMethod]`, `[Setup]`, `Assert.*` — MSTest-like API, not xUnit/NUnit).
 - `packages/` — restored NuGet packages, including the pinned nanoCLR/test-runner tooling (checked into `packages.lock.json` per project).
@@ -24,23 +24,25 @@ Key implication for any change: don't assume APIs from desktop `System.Collectio
 
 ## Prerequisites for local development
 
-Building/testing requires Visual Studio 2022 with the **nanoFramework VS2022 extension** installed (provides the `nanoFramework` MSBuild project system imported by every `.nfproj`, i.e. `$(MSBuildExtensionsPath)\nanoFramework\v1.0\NFProjectSystem.*`). Without the extension, `.nfproj` files will not build from the command line via plain `dotnet build`/`msbuild`.
-
-Building/running tests also requires the **nanoFramework Test Explorer / nanoclr runner** components (installed alongside the VS extension, or via `nanoclr` global tool) since tests execute against the nanoCLR interpreter, not the desktop CLR.
+Building and testing requires the **.NET 10 SDK**. The projects use `nanoFramework.NET.Sdk` (pinned in each `.csproj`) and restore it, together with `nanoFramework.CoreLibrary` and `nanoFramework.Test.Sdk`, from NuGet. No Visual Studio extension is needed. Tests run on the nanoCLR emulator through the test adapter that comes with `nanoFramework.Test.Sdk`.
 
 ## Common commands
 
-```bash
-# Restore packages for the whole solution (locked mode, matches CI)
-nuget restore nanoFramework.System.Collections.sln
+```powershell
+# Restore, build and pack the library
+dotnet build .\nanoFramework.System.Collections\nanoFramework.System.Collections.csproj -c Release
+dotnet pack .\nanoFramework.System.Collections\nanoFramework.System.Collections.csproj -c Release
 
-# Build the full solution in Visual Studio / via msbuild (requires nanoFramework VS extension)
-msbuild nanoFramework.System.Collections.sln /p:Configuration=Release /p:Platform="Any CPU"
+# Run all tests (Release: debug builds keep unused results, Release removes them)
+dotnet test .\nanoFramework.System.Collections.slnx -c Release
+
+# Run a single test project
+dotnet test .\Tests\QueueTests\QueueTests.csproj -c Release
 ```
 
-Running tests locally is normally done through Visual Studio's Test Explorer (the nanoFramework Test Adapter executes each `.nfproj` test assembly against a virtual nanoCLR instance). Solution-wide settings for the test run live in [.runsettings](.runsettings); each test project also has its own `nano.runsettings`. There is no plain `dotnet test` path — the adapter is VS/nanoclr-specific.
+Solution-wide test settings live in [.runsettings](.runsettings) (`TargetFrameworkVersion` must be `net10.0`).
 
-To run a **single test**, use Visual Studio Test Explorer and run/debug the individual `[TestMethod]`. There is no supported CLI equivalent in this repo.
+**Writing tests:** SDK-style Release builds (`/debug- /optimize+`) remove operations whose result is unused, such as `bool b = x is T;`, so an expected exception never happens. Always use the result (pass it to an `Assert` call) and run new tests with `-c Release`.
 
 ## Architecture notes
 
@@ -48,10 +50,11 @@ To run a **single test**, use Visual Studio Test Explorer and run/debug the indi
 - **`Dictionary<TKey, TValue>`** (`Collections/Generic/Dictionary.cs`) mirrors the modern desktop BCL implementation's bucket/entries-with-free-list design (`_buckets`, `_entries`, `StartOfFreeList` encoding for the free chain, `_freeList`/`_freeCount`), including `KeyCollection`/`ValueCollection` nested views. Keys are constrained `where TKey : notnull`. This is a different, newer implementation strategy than `Hashtable` — don't assume the two share internals.
 - **`List<T>`**, `Queue`, `Stack` follow standard growable-array patterns.
 - Non-generic and generic collection interfaces are hand-rolled locally (`Collections/IDictionary.cs`, `Collections/Generic/IDictionary.cs`, etc.) or come from CoreLibrary (`IList<T>`, `IReadOnlyCollection<T>`, `IReadOnlyList<T>`) rather than coming from a full BCL — check whether an interface member you expect actually exists here before using it.
-- The `.nfproj` excludes certain classes from stub/skeleton generation for the native interop layer (`NFMDP_PE_ExcludeClassByName` in the `.nfproj`: `ThisAssembly`, `DictionaryEntry`, `IDictionaryEnumerator`) — these are pure-managed types with no native counterpart.
+- Types that must not reach the PE/native stubs are marked with `[ExcludeType]` (`System.Runtime.CompilerServices`), e.g. `DictionaryEntry`. `ThisAssembly` is excluded by `NBGV_EmitThisAssemblyClass=false`. `[ExcludeType]` is valid on classes, structs and enums only, so the `IDictionaryEnumerator` interface cannot carry it.
 - Assembly is strong-named (`key.snk`, `SignAssembly=true`) and versioned via Nerdbank.GitVersioning (`version.json`) — don't hand-edit version/assembly-info files.
 
 ## CI/PR expectations
 
-- `packages.lock.json` files (one per `.nfproj`) must stay in sync with `packages.config`; PR checks fail if they drift. Restore with locked mode (`RestoreLockedMode=true` is forced when `TF_BUILD`/`ContinuousIntegrationBuild` is set) rather than hand-editing lock files.
-- CI also checks that referenced nanoFramework NuGet packages (`nanoFramework.CoreLibrary`, `nanoFramework.TestFramework`, etc.) are current — expect automated dependency-update PRs/commits (see recent git history) targeting `.nfproj`/`packages.config`/`packages.lock.json`.
+- Every project sets `RestorePackagesWithLockFile`; `packages.lock.json` files are generated by `dotnet restore` and must be committed in sync. Restore runs in locked mode on CI (`ContinuousIntegrationBuild`), so don't hand-edit lock files.
+- The pipeline (`azure-pipelines.yml`) extends the shared `v2/class-lib-pipeline.yml` template from `nf-tools`. The package gets its `nfnc-<native contract hash>` tag from the SDK at pack time; check it's still present after SDK upgrades.
+- Dependency updates arrive as automated PRs targeting the `.csproj` and `packages.lock.json` files (workflows `update-dependencies*.yml`).
