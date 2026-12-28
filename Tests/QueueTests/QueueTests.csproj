@@ -1,0 +1,16 @@
+<Project Sdk="nanoFramework.NET.Sdk/1.0.0-preview.38">
+  <PropertyGroup>
+    <RootNamespace>QueueTests</RootNamespace>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(TF_BUILD)' == 'True' or '$(ContinuousIntegrationBuild)' == 'True'">true</RestoreLockedMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="nanoFramework.CoreLibrary" Version="2.0.0-preview.149" />
+    <PackageReference Include="nanoFramework.Test.Sdk" Version="4.0.0-preview.78" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\nanoFramework.System.Collections\nanoFramework.System.Collections.csproj" />
+  </ItemGroup>
+</Project>

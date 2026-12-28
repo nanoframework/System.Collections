@@ -370,7 +370,7 @@ namespace GenericCollections
         [TestMethod]
         public void List_Constructor_Capacity_Negative_ThrowsException()
         {
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
                      {
                          _ = new List<int>(-1);
                      });
@@ -388,7 +388,7 @@ namespace GenericCollections
         [TestMethod]
         public void List_Constructor_IEnumerable_Null_ThrowsException()
         {
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 new List<int>(null);
             });
@@ -399,17 +399,17 @@ namespace GenericCollections
         {
             var list = new List<int> { 1, 2, 3 };
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
                {
                    _ = list[5];
                });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 _ = list[-1];
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 _ = list[3];
             });
@@ -420,17 +420,17 @@ namespace GenericCollections
         {
             var list = new List<int> { 1, 2, 3 };
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 list[5] = 10;
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 list[-1] = 10;
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
              {
                  list[3] = 10;
              });
@@ -479,12 +479,12 @@ namespace GenericCollections
         {
             var list = new List<int> { 1, 2 };
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
                  {
                      list.Insert(5, 10);
                  });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
                 {
                     list.Insert(-1, 10);
                 });
@@ -495,17 +495,17 @@ namespace GenericCollections
         {
             var list = new List<int> { 1, 2, 3 };
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
                 {
                     list.RemoveAt(5);
                 });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
                 {
                     list.RemoveAt(-1);
                 });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
                 {
                     list.RemoveAt(3);
                 });
@@ -642,7 +642,7 @@ namespace GenericCollections
         {
             var list = new List<int> { 1, 2, 3, 4, 5 };
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
                {
                    list.Capacity = 3;
                });
@@ -684,7 +684,7 @@ namespace GenericCollections
         {
             var list = new List<int> { 1, 2, 3, 4, 5 };
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
                 {
                     foreach (int _ in list)
                     {
@@ -737,7 +737,7 @@ namespace GenericCollections
         {
             var list = new List<int> { 1, 2, 3 };
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
                 {
                     list.ForEach(null);
                 });
@@ -748,7 +748,7 @@ namespace GenericCollections
         {
             var list = new List<int> { 1, 2, 3 };
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
                {
                    list.ForEach(item => list.Add(10));
                });
@@ -926,13 +926,13 @@ namespace GenericCollections
         public void List_NonGenericIList_WrongElementType_Throws()
         {
             IList ints = new List<int>();
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 ints.Add("x");
             });
 
             IList strings = new List<string>();
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 strings.Add(5);
             });
@@ -950,7 +950,7 @@ namespace GenericCollections
             Assert.IsNull(strings[0]);
 
             IList ints = new List<int>();
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 ints.Insert(0, null);
             });

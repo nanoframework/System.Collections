@@ -65,8 +65,8 @@ namespace GenericCollections
             object bases = new List<VarBase>();
             object ints = new List<int>();
 
-            Assert.ThrowsException(typeof(InvalidCastException), () => { _ = (IReadOnlyList<VarDerived>)bases; });
-            Assert.ThrowsException(typeof(InvalidCastException), () => { _ = (IEnumerable<object>)ints; });
+            Assert.ThrowsExactly<InvalidCastException>(() => { _ = (IReadOnlyList<VarDerived>)bases; });
+            Assert.ThrowsExactly<InvalidCastException>(() => { _ = (IEnumerable<object>)ints; });
         }
 
         [TestMethod]
@@ -237,7 +237,7 @@ namespace GenericCollections
         {
             IList<VarBase> list = (IList<VarBase>)(object)new VarDerived[1];
 
-            Assert.ThrowsException(typeof(ArrayTypeMismatchException), () => { list[0] = new VarBase(); });
+            Assert.ThrowsExactly<ArrayTypeMismatchException>(() => { list[0] = new VarBase(); });
         }
 
         [TestMethod]
@@ -332,7 +332,7 @@ namespace GenericCollections
             target[0] = new List<VarDerived>();
 
             Assert.IsNotNull(target[0]);
-            Assert.ThrowsException(typeof(ArrayTypeMismatchException), () => { target[0] = new List<VarBase>(); });
+            Assert.ThrowsExactly<ArrayTypeMismatchException>(() => { target[0] = new List<VarBase>(); });
         }
 
         [TestMethod]

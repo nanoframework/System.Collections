@@ -141,17 +141,17 @@ namespace GenericCollections
         {
             Dictionary<int, string> dict = MakeDictionary(3);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 dict.Keys.CopyTo(null, 0);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 dict.Keys.CopyTo(new int[3], -1);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 dict.Keys.CopyTo(new int[3], 1);
             });
@@ -175,17 +175,17 @@ namespace GenericCollections
         {
             Dictionary<int, string> dict = MakeDictionary(2);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 dict.Values.CopyTo(null, 0);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 dict.Values.CopyTo(new string[2], 3);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 dict.Values.CopyTo(new string[2], 1);
             });
@@ -205,24 +205,24 @@ namespace GenericCollections
             Assert.IsTrue(values.Contains("v1"));
             Assert.IsFalse(values.Contains("nope"));
 
-            Assert.ThrowsException(typeof(NotSupportedException), () => { keys.Add(5); });
-            Assert.ThrowsException(typeof(NotSupportedException), () => { keys.Clear(); });
-            Assert.ThrowsException(typeof(NotSupportedException), () => { keys.Remove(1); });
-            Assert.ThrowsException(typeof(NotSupportedException), () => { values.Add("x"); });
-            Assert.ThrowsException(typeof(NotSupportedException), () => { values.Clear(); });
-            Assert.ThrowsException(typeof(NotSupportedException), () => { values.Remove("v1"); });
+            Assert.ThrowsExactly<NotSupportedException>(() => { keys.Add(5); });
+            Assert.ThrowsExactly<NotSupportedException>(() => { keys.Clear(); });
+            Assert.ThrowsExactly<NotSupportedException>(() => { keys.Remove(1); });
+            Assert.ThrowsExactly<NotSupportedException>(() => { values.Add("x"); });
+            Assert.ThrowsExactly<NotSupportedException>(() => { values.Clear(); });
+            Assert.ThrowsExactly<NotSupportedException>(() => { values.Remove("v1"); });
         }
 
         [TestMethod]
         public void Dictionary_KeyCollection_NullDictionary_Throws()
         {
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 Dictionary<int, string>.KeyCollection keys = new Dictionary<int, string>.KeyCollection(null);
                 Assert.IsNull(keys);
             });
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 Dictionary<int, string>.ValueCollection values = new Dictionary<int, string>.ValueCollection(null);
                 Assert.IsNull(values);
@@ -235,7 +235,7 @@ namespace GenericCollections
             Dictionary<int, string> dict = MakeDictionary(2);
             IEnumerator enumerator = ((IEnumerable)dict.Keys).GetEnumerator();
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object current = enumerator.Current;
                 Assert.IsNull(current);
@@ -246,12 +246,12 @@ namespace GenericCollections
 
             dict.Add(50, "x");
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 enumerator.MoveNext();
             });
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 enumerator.Reset();
             });
@@ -263,7 +263,7 @@ namespace GenericCollections
             Dictionary<int, string> dict = MakeDictionary(2);
             IEnumerator enumerator = ((IEnumerable)dict.Values).GetEnumerator();
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object current = enumerator.Current;
                 Assert.IsNull(current);
@@ -279,7 +279,7 @@ namespace GenericCollections
 
             dict.Add(10, "ten");
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 enumerator.MoveNext();
             });
@@ -313,7 +313,7 @@ namespace GenericCollections
             Dictionary<int, string> dict = MakeDictionary(1);
             IEnumerator enumerator = ((IEnumerable)dict).GetEnumerator();
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object current = enumerator.Current;
                 Assert.IsNull(current);
@@ -322,7 +322,7 @@ namespace GenericCollections
             Assert.IsTrue(enumerator.MoveNext());
             Assert.IsFalse(enumerator.MoveNext());
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object current = enumerator.Current;
                 Assert.IsNull(current);
@@ -334,7 +334,7 @@ namespace GenericCollections
         {
             Dictionary<int, string> dict = MakeDictionary(3);
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 foreach (KeyValuePair<int, string> pair in dict)
                 {
@@ -433,7 +433,7 @@ namespace GenericCollections
         {
             Dictionary<string, int> dict = new Dictionary<string, int>();
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 dict.Remove(null);
             });
@@ -452,7 +452,7 @@ namespace GenericCollections
         {
             Dictionary<string, int> dict = new Dictionary<string, int>();
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 bool result = dict.ContainsKey(null);
                 Assert.IsFalse(result);
@@ -464,7 +464,7 @@ namespace GenericCollections
         {
             Dictionary<string, int> dict = new Dictionary<string, int>();
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 int value;
                 bool result = dict.TryGetValue(null, out value);
@@ -477,13 +477,13 @@ namespace GenericCollections
         {
             Dictionary<string, int> dict = new Dictionary<string, int>();
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 int value = dict[null];
                 Assert.AreEqual(0, value);
             });
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 dict[null] = 1;
             });
@@ -539,12 +539,12 @@ namespace GenericCollections
         {
             Dictionary<int, string> dict = MakeDictionary(2);
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 dict.CopyTo(new KeyValuePair<int, string>[2], -1);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 dict.CopyTo(new KeyValuePair<int, string>[2], 3);
             });
@@ -584,7 +584,7 @@ namespace GenericCollections
             Assert.IsFalse(dict.Contains(new KeyValuePair<int, string>(2, "one")));
             Assert.IsFalse(dict.Remove(new KeyValuePair<int, string>(2, "one")));
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 dict.Add(new KeyValuePair<int, string>(1, "dup"));
             });

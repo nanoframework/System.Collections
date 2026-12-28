@@ -32,108 +32,28 @@ resources:
       type: github
       name: nanoframework/nf-tools
       endpoint: nanoframework
+      ref: refs/heads/main
 
-variables:
-  - name: DOTNET_NOLOGO
-    value: true  
-  - name: nugetPackageName
-    value: 'nanoFramework.System.Collections'
+# stages (build, test, pack, sign, publish, update dependents and failure report) come from the template
+extends:
+  template: azure-pipelines-templates/v2/class-lib-pipeline.yml@templates
+  parameters:
+    solution: 'nanoFramework.System.Collections.slnx'
 
-jobs:
+    packages:
+      - project: 'nanoFramework.System.Collections\nanoFramework.System.Collections.csproj'
+        packageId: 'nanoFramework.System.Collections'
 
-##############################
-- job: Build_Library
-  condition: >-
-    and(
-      not(startsWith(variables['Build.SourceBranch'], 'refs/tags/v')),
-      or(
-        eq(variables['UPDATE_DEPENDENTS'], 'false'),
-        eq(variables['StartReleaseCandidate'], 'true')
-      )
-    )
-  pool:
-    vmImage: 'windows-latest'
+    nugetPackageName: 'nanoFramework.System.Collections'
+    sonarCloudProject: 'nanoframework_lib-nanoFramework.System.Collections'
 
-  variables:
-    - group: sign-client-credentials
-    - name: buildPlatform
-      value: 'Any CPU'  
-    - name: buildConfiguration
-      value: 'Release'
-    - name: solution
-      value: 'nanoFramework.System.Collections.sln'
+    runUnitTests: true
 
-  steps:
-
-  # step from template @ nf-tools repo
-  # all build, update and publish steps
-  - template: azure-pipelines-templates/class-lib-build.yml@templates
-    parameters:
-      sonarCloudProject: 'nanoframework_lib-nanoFramework.System.Collections'
-      runUnitTests: true
-      unitTestRunsettings: '$(System.DefaultWorkingDirectory)\.runsettings'
-      usePreviewBuild: true
-
-##############################
-- job: Update_Dependents
-  condition: >-
-    or(
-      and(
-        startsWith(variables['Build.SourceBranch'], 'refs/tags/v'),
-        eq(variables['StartReleaseCandidate'], 'false')
-      ),
-      and(
-        contains(variables['getCommitMessage.COMMIT_MESSAGE'], '***UPDATE_DEPENDENTS***'),
-        eq(variables['StartReleaseCandidate'], 'false')
-      ),
-      eq(variables['UPDATE_DEPENDENTS'], 'true')
-    )
-
-  pool:
-    vmImage: 'windows-latest'
-
-  steps:
-  # need this here in order to persist GitHub credentials 
-  - checkout: self
-    fetchDepth: 1
-
-  # update dependents
-  - template: azure-pipelines-templates/update-dependents.yml@templates  
-    parameters:
-      packageName: '$(nugetPackageName)'
-      repositoriesToUpdate: |
-        System.Net.Http
-        nanoFramework.Json
-        nanoFramework.Graphics
-        nanoFramework.m2mqtt
-        amqpnetlite
-        nanoFramework.Networking.Thread
-        nanoFramework.Bluetooth.Hid
-
-##################################
-# report build failure to Discord
-- job: Report_Build_Failure
-  
-  dependsOn:
-  - Build_Library
-  - Update_Dependents
-  condition: >-
-    or(
-      failed('Build_Library'),
-      failed('Update_Dependents')
-    )
-
-  pool:
-    vmImage: 'windows-latest'
-
-  steps:
-  
-  - checkout: self
-
-  # step from template @ nf-tools repo
-  # report error
-  - template: azure-pipelines-templates/discord-webhook-task.yml@templates  
-    parameters:
-      status: 'failure'
-      webhookUrl: '$(DiscordWebhook)'
-      message: ''
+    dependentRepositories: |
+      System.Net.Http
+      nanoFramework.Json
+      nanoFramework.Graphics
+      nanoFramework.m2mqtt
+      amqpnetlite
+      nanoFramework.Networking.Thread
+      nanoFramework.Bluetooth.Hid

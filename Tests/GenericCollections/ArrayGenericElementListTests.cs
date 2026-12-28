@@ -17,7 +17,7 @@ namespace GenericCollections
 
             Assert.IsTrue(array is IList<ListBox<int>>);
             Assert.IsFalse(array is IList<ListBox<string>>);
-            Assert.ThrowsException(typeof(InvalidCastException), () => { _ = (IList<ListBox<string>>)array; });
+            Assert.ThrowsExactly<InvalidCastException>(() => { _ = (IList<ListBox<string>>)array; });
         }
 
         [TestMethod]
@@ -42,7 +42,7 @@ namespace GenericCollections
         {
             object[] array = new ListStoreBox<int>[1];
 
-            Assert.ThrowsException(typeof(ArrayTypeMismatchException), () => { array[0] = new ListStoreBox<string>(); });
+            Assert.ThrowsExactly<ArrayTypeMismatchException>(() => { array[0] = new ListStoreBox<string>(); });
         }
 
         [TestMethod]
@@ -50,9 +50,9 @@ namespace GenericCollections
         {
             IList<ListBox<int>> list = (IList<ListBox<int>>)(object)new ListBox<int>[1];
 
-            Assert.ThrowsException(typeof(NotSupportedException), () => { list.Insert(0, new ListBox<int>()); });
-            Assert.ThrowsException(typeof(NotSupportedException), () => { list.RemoveAt(0); });
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () => { _ = list[1]; });
+            Assert.ThrowsExactly<NotSupportedException>(() => { list.Insert(0, new ListBox<int>()); });
+            Assert.ThrowsExactly<NotSupportedException>(() => { list.RemoveAt(0); });
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => { _ = list[1]; });
         }
 
         [TestMethod]

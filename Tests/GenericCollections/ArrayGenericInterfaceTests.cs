@@ -52,8 +52,8 @@ namespace GenericCollections
         {
             object ints = new int[1];
 
-            Assert.ThrowsException(typeof(InvalidCastException), () => { _ = (IList<string>)ints; });
-            Assert.ThrowsException(typeof(InvalidCastException), () => { _ = (IReadOnlyList<object>)ints; });
+            Assert.ThrowsExactly<InvalidCastException>(() => { _ = (IList<string>)ints; });
+            Assert.ThrowsExactly<InvalidCastException>(() => { _ = (IReadOnlyList<object>)ints; });
         }
 
         [TestMethod]
@@ -79,11 +79,11 @@ namespace GenericCollections
             int[] array = new int[] { 1, 2 };
             IList<int> list = (IList<int>)(object)array;
 
-            Assert.ThrowsException(typeof(NotSupportedException), () => { list.Add(3); });
-            Assert.ThrowsException(typeof(NotSupportedException), () => { list.Insert(0, 3); });
-            Assert.ThrowsException(typeof(NotSupportedException), () => { list.Remove(1); });
-            Assert.ThrowsException(typeof(NotSupportedException), () => { list.RemoveAt(0); });
-            Assert.ThrowsException(typeof(NotSupportedException), () => { list.Clear(); });
+            Assert.ThrowsExactly<NotSupportedException>(() => { list.Add(3); });
+            Assert.ThrowsExactly<NotSupportedException>(() => { list.Insert(0, 3); });
+            Assert.ThrowsExactly<NotSupportedException>(() => { list.Remove(1); });
+            Assert.ThrowsExactly<NotSupportedException>(() => { list.RemoveAt(0); });
+            Assert.ThrowsExactly<NotSupportedException>(() => { list.Clear(); });
 
             Assert.AreEqual(2, array.Length);
             Assert.AreEqual(1, array[0]);

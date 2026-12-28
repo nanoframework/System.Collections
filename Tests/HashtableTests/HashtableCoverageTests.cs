@@ -69,25 +69,25 @@ namespace NFUnitTests
         [TestMethod]
         public void Ctor_CapacityAndLoadFactor_Invalid_Throws()
         {
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 Hashtable table = new Hashtable(-1, 0.5f);
                 Assert.IsNull(table);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 Hashtable table = new Hashtable(5, 0.05f);
                 Assert.IsNull(table);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 Hashtable table = new Hashtable(5, 1.5f);
                 Assert.IsNull(table);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 Hashtable table = new Hashtable(5, float.NaN);
                 Assert.IsNull(table);
@@ -145,13 +145,13 @@ namespace NFUnitTests
         {
             Hashtable table = new Hashtable();
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 object value = table[null];
                 Assert.IsNull(value);
             });
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 table[null] = 1;
             });
@@ -174,7 +174,7 @@ namespace NFUnitTests
         {
             Hashtable table = new Hashtable();
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 table.Add(null, 1);
             });
@@ -211,7 +211,7 @@ namespace NFUnitTests
         {
             Hashtable table = MakeTable(1);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 table.Remove(null);
             });
@@ -308,17 +308,17 @@ namespace NFUnitTests
         {
             Hashtable table = MakeTable(3);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 table.Keys.CopyTo(null, 0);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 table.Keys.CopyTo(new object[3], -1);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 table.Keys.CopyTo(new object[3], 1);
             });
@@ -342,17 +342,17 @@ namespace NFUnitTests
         {
             Hashtable table = MakeTable(3);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 table.Values.CopyTo(null, 0);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 table.Values.CopyTo(new object[3], -1);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 table.Values.CopyTo(new object[3], 1);
             });
@@ -363,17 +363,17 @@ namespace NFUnitTests
         {
             Hashtable table = MakeTable(3);
 
-            Assert.ThrowsException(typeof(ArgumentNullException), () =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 table.CopyTo(null, 0);
             });
 
-            Assert.ThrowsException(typeof(ArgumentOutOfRangeException), () =>
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             {
                 table.CopyTo(new DictionaryEntry[3], -1);
             });
 
-            Assert.ThrowsException(typeof(ArgumentException), () =>
+            Assert.ThrowsExactly<ArgumentException>(() =>
             {
                 table.CopyTo(new DictionaryEntry[3], 1);
             });
@@ -436,25 +436,25 @@ namespace NFUnitTests
             Hashtable table = MakeTable(1);
             IDictionaryEnumerator enumerator = (IDictionaryEnumerator)table.GetEnumerator();
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object key = enumerator.Key;
                 Assert.IsNull(key);
             });
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object value = enumerator.Value;
                 Assert.IsNull(value);
             });
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 DictionaryEntry entry = enumerator.Entry;
                 Assert.IsNull(entry);
             });
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object current = enumerator.Current;
                 Assert.IsNull(current);
@@ -470,7 +470,7 @@ namespace NFUnitTests
             Assert.IsTrue(enumerator.MoveNext());
             Assert.IsFalse(enumerator.MoveNext());
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 object current = enumerator.Current;
                 Assert.IsNull(current);
@@ -513,12 +513,12 @@ namespace NFUnitTests
 
             table.Add(100, "x");
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 enumerator.MoveNext();
             });
 
-            Assert.ThrowsException(typeof(InvalidOperationException), () =>
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
             {
                 enumerator.Reset();
             });
