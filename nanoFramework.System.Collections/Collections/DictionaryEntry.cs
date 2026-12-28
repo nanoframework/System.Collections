@@ -4,15 +4,12 @@
 // See LICENSE file in the project root for full license information.
 //
 
-using System.Runtime.CompilerServices;
-
 namespace System.Collections
 {
     /// <summary>
     /// Defines a dictionary key/value pair that can be set or retrieved.
     /// </summary>
     [Serializable]
-    [ExcludeType]
     public class DictionaryEntry
     {
         /// <summary>
