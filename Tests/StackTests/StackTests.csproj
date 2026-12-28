@@ -1,6 +1,8 @@
 <Project Sdk="nanoFramework.NET.Sdk/1.0.0-preview.38">
   <PropertyGroup>
     <RootNamespace>StackTests</RootNamespace>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(TF_BUILD)' == 'True' or '$(ContinuousIntegrationBuild)' == 'True'">true</RestoreLockedMode>
   </PropertyGroup>
 
   <ItemGroup>
