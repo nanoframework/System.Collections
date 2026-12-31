@@ -10,12 +10,12 @@
       },
       "nanoFramework.Test.Sdk": {
         "type": "Direct",
-        "requested": "[4.0.0-preview.78, )",
-        "resolved": "4.0.0-preview.78",
-        "contentHash": "r4MAKMMO8ytANrVP+bukTibVE+G9i2xsapCL40T/Q8PwjME1TkcXEdTldyxZsMTiNYhPNgDbisfN2XwRUymHUQ==",
+        "requested": "[4.0.0-preview.79, )",
+        "resolved": "4.0.0-preview.79",
+        "contentHash": "CpifqGpyBj3JjeLhpap3XcQ9KQqeL5IB1pXw0vFeo7enbmYbmZSMygBNlj169A/oxXc1V5nK4cgWIeCngvyC0Q==",
         "dependencies": {
           "nanoFramework.CoreLibrary": "2.0.0-preview.149",
-          "nanoFramework.TestFramework": "4.0.0-preview.78"
+          "nanoFramework.TestFramework": "4.0.0-preview.79"
         }
       },
       "nanoFramework.Tools.MetadataProcessor.MsBuildTask": {
@@ -26,8 +26,8 @@
       },
       "nanoFramework.TestFramework": {
         "type": "Transitive",
-        "resolved": "4.0.0-preview.78",
-        "contentHash": "PoQ91R3+nevrOuud5StxeuUkWgI6W6mRBNrRBCBMSryaQn1mVi7K+1ic3///I2aITY8TPgW4XA0G/b/SYCSG/A==",
+        "resolved": "4.0.0-preview.79",
+        "contentHash": "mQfpfSI+Yl3T9fm3B3Z1yXXL9nOKdyZnFVafExfhByTzUu9nt5p1yRMjB31Ur+ax0lA4IKe3N4NTsNjkLU0x5A==",
         "dependencies": {
           "nanoFramework.CoreLibrary": "2.0.0-preview.149"
         }

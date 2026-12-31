@@ -7,7 +7,7 @@
 
   <ItemGroup>
     <PackageReference Include="nanoFramework.CoreLibrary" Version="2.0.0-preview.149" />
-    <PackageReference Include="nanoFramework.Test.Sdk" Version="4.0.0-preview.78" />
+    <PackageReference Include="nanoFramework.Test.Sdk" Version="4.0.0-preview.79" />
   </ItemGroup>
 
   <ItemGroup>
